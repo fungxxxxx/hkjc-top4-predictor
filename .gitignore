@@ -1,0 +1,14 @@
+# Secrets & local state
+.env
+**/.env
+sent_alerts.json
+**/sent_alerts.json
+results_2026_12_26.json
+
+# Build / runtime caches
+node_modules/
+**/node_modules/
+__pycache__/
+**/__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HKJC 3D 跑馬地夜賽模擬投注遊戲 (Three.js)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .cam-btn[aria-pressed="true"],
+    .spd-btn[aria-pressed="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    input[type="range"] { accent-color: var(--primary); }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+  <div class="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- Top Game Header & Virtual Bankroll Strip -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">HKJC 3D 跑馬地夜賽模擬遊戲</h1>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+            Three.js 3D 引擎 · 虛擬資金零風險
+          </span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          真實 2026/12/23 跑馬地 9 場排位 ＋ 無賠率模型機率抽籤 ＋ 3D 實時賽道與風向物理，落虛擬飛睇馬衝線並自動記帳！
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 text-xs tabular-nums">
+        <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-1.5">
+          <span class="text-[var(--muted-foreground)] mr-1.5">虛擬餘額</span>
+          <strong id="hudBalance" class="text-sm font-mono text-[var(--primary)]">HK$1000.0</strong>
+        </div>
+        <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-1.5">
+          <span class="text-[var(--muted-foreground)] mr-1.5">累計盈虧</span>
+          <strong id="hudPnl" class="text-sm font-mono">+HK$0.0 (0.0%)</strong>
+        </div>
+        <button id="btnMute" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] cursor-pointer">
+          音效：開
+        </button>
+        <button id="btnResetBankroll" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] cursor-pointer text-[var(--error)]">
+          重設資金
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 3D WebGL Game Viewport with TV Broadcast HUD -->
+    <section class="relative rounded-xl overflow-hidden border border-[var(--border)] bg-slate-950 shadow-sm">
+      <!-- 3D Three.js Canvas Mount -->
+      <div id="stage3d" class="w-full h-[380px] sm:h-[460px] lg:h-[520px]"></div>
+
+      <!-- Top Broadcast Overlay Bar -->
+      <div class="pointer-events-none absolute top-3 left-3 right-3 flex flex-wrap items-start justify-between gap-2">
+        <div class="bg-slate-950/75 backdrop-blur-sm border border-white/15 rounded-lg px-3 py-2 text-white space-y-0.5">
+          <div id="hudRaceTitle" class="text-xs sm:text-sm font-bold text-amber-300">第1場 水星讓賽 · 1650米</div>
+          <div class="flex flex-wrap items-center gap-2.5 text-xs text-slate-200 font-mono tabular-nums">
+            <span id="hudDistRemain">距離終點：1650m</span>
+            <span>|</span>
+            <span id="hudClock">00:00.0</span>
+            <span>|</span>
+            <span id="hudWindPill" class="text-sky-300">東北風 · 直路逆風</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-end gap-1.5">
+          <span id="hudSlowMoBadge" class="hidden text-xs font-bold px-2.5 py-1 rounded bg-amber-400 text-slate-950 tracking-wide">
+            PHOTO FINISH 慢鏡衝線
+          </span>
+          <!-- Live Top-6 Running Order Ticker -->
+          <div class="bg-slate-950/75 backdrop-blur-sm border border-white/15 rounded-lg p-2 w-48 sm:w-52 space-y-1">
+            <div class="text-xs font-semibold text-amber-300 flex items-center justify-between px-1">
+              <span>即時走位 (金框=你買咗)</span>
+            </div>
+            <div id="hudLiveOrder" class="space-y-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Cantonese Commentary Bar -->
+      <div class="pointer-events-none absolute bottom-3 left-3 right-3">
+        <div class="bg-slate-950/80 backdrop-blur-sm border border-amber-400/35 rounded-lg px-3.5 py-2 text-xs sm:text-sm text-white flex items-center gap-2">
+          <span class="shrink-0 text-xs font-bold px-2 py-0.5 rounded bg-amber-400 text-slate-950">現場評述</span>
+          <span id="hudCommentary" class="truncate sm:whitespace-normal">準備入閘中...</span>
+        </div>
+      </div>
+
+      <!-- Post-Race Photo-Finish Podium & Settlement Modal Overlay -->
+      <div id="resultOverlay" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 z-20 overflow-y-auto">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 w-full max-w-2xl space-y-4 text-[var(--foreground)]">
+          <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
+            <h2 id="resModalTitle" class="text-base font-bold">衝線賽果與派彩結算</h2>
+            <span class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">已自動寫入帳本</span>
+          </div>
+
+          <!-- Top 4 Podium -->
+          <div id="resPodiumCards" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+          <!-- Estimated HKJC Dividends per $10 -->
+          <div id="resDivStrip" class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2"></div>
+
+          <!-- User Bet Settlement Breakdown -->
+          <div id="resSettleSummary" class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3"></div>
+
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+            <button id="btnCloseModalReplay" class="text-xs px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] cursor-pointer">
+              留在本場再玩一次
+            </button>
+            <button id="btnNextRace" class="text-xs font-semibold px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+              前往下一場賽事 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Camera, Speed & Start Race Control Deck -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-[var(--muted-foreground)] font-medium">鏡頭角度：</span>
+        <button class="cam-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-cam="broadcast" aria-pressed="true">電視轉播</button>
+        <button class="cam-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-cam="follow" aria-pressed="false">追蹤心水馬</button>
+        <button class="cam-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-cam="aerial" aria-pressed="false">直升機俯視</button>
+        <button class="cam-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-cam="finish" aria-pressed="false">終點衝線鏡</button>
+        <span class="text-[var(--muted-foreground)] ml-2 font-medium">倍速：</span>
+        <button class="spd-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-spd="1" aria-pressed="true">1x</button>
+        <button class="spd-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-spd="2" aria-pressed="false">2x</button>
+      </div>
+
+      <button id="btnStartRace" class="text-sm font-bold px-6 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer transition hover:opacity-90 shrink-0">
+        開閘跑馬！
+      </button>
+    </section>
+
+    <!-- Lower Grid: Race & Wind Settings + Virtual Bet Slip (Left) | P&L Ledger (Right) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Left: Pre-Race Setup & Bet Slip -->
+      <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <label class="space-y-1">
+            <span class="text-[var(--muted-foreground)]">選擇賽事 (2026/12/23)</span>
+            <select id="selRace" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2"></select>
+          </label>
+          <label class="space-y-1">
+            <span class="text-[var(--muted-foreground)]">即時風向</span>
+            <select id="selWindDir" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2"></select>
+          </label>
+          <label class="space-y-1">
+            <div class="flex justify-between text-[var(--muted-foreground)]">
+              <span>風速</span>
+              <span id="windSpdVal" class="font-mono font-semibold text-[var(--foreground)]">18 km/h</span>
+            </div>
+            <input id="selWindSpeed" type="range" min="0" max="45" value="18" class="w-full mt-1.5 cursor-pointer" />
+          </label>
+        </div>
+
+        <!-- Zero-Odds Model Top-4 Reference -->
+        <div class="space-y-1.5">
+          <div class="text-xs font-semibold text-[var(--muted-foreground)]">本場無賠率模型推薦頭 4 名（點擊下方按鈕一鍵跟飛）</div>
+          <div id="modelTop4Strip" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- Quick One-Click $100 Model Bets -->
+        <div class="flex flex-wrap gap-2 pt-1 border-t border-[var(--border)]">
+          <button id="btnQuickTri" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+            + 一鍵跟買：均衡三角 ($100)
+          </button>
+          <button id="btnQuickF4" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] cursor-pointer">
+            + 一鍵跟買：四連環6匹複式 ($100)
+          </button>
+        </div>
+
+        <!-- Manual Bet Slip -->
+        <div class="grid grid-cols-12 gap-2 text-xs items-end">
+          <label class="col-span-4 space-y-1">
+            <span class="text-[var(--muted-foreground)]">彩池</span>
+            <select id="selPool" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2 py-2">
+              <option value="WIN">獨贏 (WIN)</option>
+              <option value="PLA">位置 (PLA)</option>
+              <option value="QIN">連贏 (QIN)</option>
+              <option value="QP" selected>位置Q (QP)</option>
+              <option value="F4">四連環 (F4)</option>
+              <option value="QTT">四重彩 (QTT)</option>
+            </select>
+          </label>
+          <label class="col-span-5 space-y-1">
+            <span class="text-[var(--muted-foreground)]">馬號 (膽拖用 &gt;)</span>
+            <input id="selManual" type="text" value="9>12,1,7" class="w-full font-mono rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2" />
+          </label>
+          <label class="col-span-3 space-y-1">
+            <span class="text-[var(--muted-foreground)]">金額 HK$</span>
+            <input id="inpStake" type="number" min="10" max="5000" step="10" value="30" class="w-full font-mono font-bold rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2 py-2" />
+          </label>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span id="betStatusMsg" class="text-xs text-[var(--muted-foreground)]"></span>
+          <button id="btnPlaceManual" class="text-xs font-semibold px-3.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] cursor-pointer shrink-0">
+            落單自訂模擬飛
+          </button>
+        </div>
+
+        <!-- Pending Tickets on Current Race -->
+        <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+          <div class="text-xs font-semibold">本場已落模擬飛（開閘後自動對飛派彩）</div>
+          <div id="pendingTicketsList" class="space-y-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Right: Post-Race P&L Ledger -->
+      <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+        <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold">賽後模擬回報帳本（自動與分析頁同步）</h3>
+          <span class="text-xs text-[var(--muted-foreground)]">最新 20 筆</span>
+        </div>
+        <div class="overflow-x-auto max-h-[420px] overflow-y-auto">
+          <table class="w-full text-xs text-left border-collapse tabular-nums">
+            <thead class="sticky top-0 bg-[var(--content)] border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <tr>
+                <th class="py-2 px-2.5">場次 / 時間</th>
+                <th class="py-2 px-2">注項</th>
+                <th class="py-2 px-2 text-right">本金</th>
+                <th class="py-2 px-2 text-center">賽果</th>
+                <th class="py-2 px-2 text-center">狀態</th>
+                <th class="py-2 px-2 text-right">派彩</th>
+                <th class="py-2 px-2.5 text-right">淨盈虧</th>
+              </tr>
+            </thead>
+            <tbody id="gameLedgerBody" class="divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-xs text-[var(--muted-foreground)] text-center pt-1 pb-4">
+      本 3D 模擬器使用 Three.js 建構並僅採用虛擬模擬資金，供演練策略與數據研究之用，不涉及真實金錢交易。
+    </footer>
+  </div>
+
+  <!--HKJC_DATA_START--><script>window.__HKJC_DATA__ = null;</script><!--HKJC_DATA_END-->
+  <!-- __INLINE_THREE_GAME_BUNDLE__ -->
+</body>
+</html>

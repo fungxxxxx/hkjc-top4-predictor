@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>三T 多寶值博率計算器 · 跑馬地 2026-12-23</title>
+<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<style>
+  body { background: var(--background); color: var(--foreground); font-family: system-ui, "Noto Sans HK", sans-serif; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; }
+  .btn-3d { transition: transform .06s, box-shadow .06s; box-shadow: 0 4px 0 var(--border); }
+  .btn-3d:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--border); }
+  .chip[data-on="true"] { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+  .chip[data-banker="true"] { background: var(--warning); color: #0f172a; border-color: var(--warning); }
+  .seg[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
+  .big { font-variant-numeric: tabular-nums; }
+  input, select { background: var(--content); border: 1px solid var(--border); color: var(--foreground); border-radius: 10px; padding: 6px 10px; }
+</style>
+</head>
+<body class="p-3 sm:p-5">
+<div class="max-w-6xl mx-auto space-y-4">
+
+  <header class="card p-4 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl sm:text-2xl font-black">🎯 三T 多寶值博率計算器</h1>
+      <p class="text-xs text-[var(--muted-foreground)]">阿酷（《中華賭俠》）金句：「三T 有累積先好賭」— 用數學驗證幾時先值得落三T ｜ 跑馬地 2026-12-23</p>
+    </div>
+    <div class="text-xs text-[var(--muted-foreground)] max-w-sm">三T：指定 3 場，每場揀中頭 3 名（毋須順序）。馬會抽水 25%（彩池派返 75%），每注 HK$10，每張彩票總額 ≥ HK$100 可用靈活玩，每注最低 HK$2。</div>
+  </header>
+
+  <!-- Section 1: Jackpot EV -->
+  <section class="card p-4 space-y-3">
+    <h2 class="font-bold text-lg">① 多寶值博率：今期三T 值唔值得買？</h2>
+    <div class="grid sm:grid-cols-3 gap-3 text-sm">
+      <label class="space-y-1"><div class="text-xs text-[var(--muted-foreground)]">多寶累積（HK$）</div>
+        <input id="inJackpot" type="number" min="0" step="100000" value="0" class="w-full big" /></label>
+      <label class="space-y-1"><div class="text-xs text-[var(--muted-foreground)]">預計三T 彩池總投注額（HK$）</div>
+        <input id="inPool" type="number" min="100000" step="100000" value="15000000" class="w-full big" /></label>
+      <div class="space-y-1"><div class="text-xs text-[var(--muted-foreground)]">快速多寶情境</div>
+        <div class="flex flex-wrap gap-1.5">
+          <button class="jpPreset btn-3d text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)]" data-v="0">冇多寶</button>
+          <button class="jpPreset btn-3d text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)]" data-v="5000000">$500萬</button>
+          <button class="jpPreset btn-3d text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)]" data-v="10000000">$1,000萬</button>
+          <button class="jpPreset btn-3d text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)]" data-v="20000000">$2,000萬</button>
+        </div></div>
+    </div>
+    <div class="grid sm:grid-cols-3 gap-3">
+      <div class="rounded-xl p-3 bg-[var(--content)]"><div class="text-xs text-[var(--muted-foreground)]">每投 $1 平均預期回收</div><div id="outEv" class="text-3xl font-black big">—</div></div>
+      <div class="rounded-xl p-3 bg-[var(--content)]"><div class="text-xs text-[var(--muted-foreground)]">打和所需多寶（= 彩池 × 25%）</div><div id="outBreak" class="text-3xl font-black big">—</div></div>
+      <div class="rounded-xl p-3 bg-[var(--content)]"><div class="text-xs text-[var(--muted-foreground)]">判斷</div><div id="outVerdict" class="text-xl font-black">—</div></div>
+    </div>
+    <div class="w-full h-3 rounded-full bg-[var(--content)] overflow-hidden"><div id="evBar" class="h-full rounded-full" style="width:0%"></div></div>
+    <p class="text-xs text-[var(--muted-foreground)]">公式：預期回收 = (彩池 × 75% + 多寶) ÷ 彩池 = 0.75 + 多寶 ÷ 彩池。多寶 ≥ 彩池 × 25% 時，大眾平均預期回收先超過 100%。（簡化：未計安慰獎分配同埋多寶會吸引更多人落注、谷大彩池）</p>
+  </section>
+
+  <!-- Section 2: Ticket builder -->
+  <section class="card p-4 space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="font-bold text-lg">② 三T 揀馬：用無賠率模型計中獎機率</h2>
+      <div class="flex flex-wrap gap-1.5">
+        <button id="btnTop4" class="btn-3d text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-bold">每關模型頭 4（4×4×4）</button>
+        <button id="btnTop5" class="btn-3d text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-bold">每關模型頭 5（10×10×10）</button>
+        <button id="btnBank" class="btn-3d text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-bold">每關 1 膽拖 4 腳</button>
+        <button id="btnClear" class="btn-3d text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)]">清除</button>
+      </div>
+    </div>
+    <p class="text-xs text-[var(--muted-foreground)]">三T 場次：每關都可以自己揀場（預設第 4、5、6 場，請按馬會當日公布修改）。點一下馬匹 = 選入；揀「膽拖」模式時，第一下點選嘅係膽 ★。</p>
+    <div id="legs" class="grid lg:grid-cols-3 gap-3"></div>
+
+    <div class="grid sm:grid-cols-4 gap-3 text-sm items-end">
+      <label class="space-y-1"><div class="text-xs text-[var(--muted-foreground)]">每注金額（HK$）</div>
+        <select id="inUnit" class="w-full"><option value="10">$10（標準）</option><option value="5">$5（靈活玩）</option><option value="2">$2（靈活玩）</option></select></label>
+      <div class="rounded-xl p-3 bg-[var(--content)]"><div class="text-xs text-[var(--muted-foreground)]">注數</div><div id="outCombos" class="text-2xl font-black big">0</div></div>
+      <div class="rounded-xl p-3 bg-[var(--content)]"><div class="text-xs text-[var(--muted-foreground)]">總投注</div><div id="outStake" class="text-2xl font-black big">$0</div></div>
+      <div class="rounded-xl p-3 bg-[var(--content)]"><div class="text-xs text-[var(--muted-foreground)]">規則</div><div id="outRule" class="text-sm font-bold">—</div></div>
+    </div>
+
+    <div class="grid sm:grid-cols-3 gap-3">
+      <div class="rounded-xl p-3 bg-[var(--content)]"><div class="text-xs text-[var(--muted-foreground)]">模型：三關全中機率（正獎）</div><div id="outPHit" class="text-3xl font-black big">—</div><div id="outPHitOdds" class="text-xs text-[var(--muted-foreground)]"></div></div>
+      <div class="rounded-xl p-3 bg-[var(--content)]"><div class="text-xs text-[var(--muted-foreground)]">模型：首兩關中機率（安慰獎）</div><div id="outPCons" class="text-3xl font-black big">—</div></div>
+      <div class="rounded-xl p-3 bg-[var(--content)]"><div class="text-xs text-[var(--muted-foreground)]">打和所需平均正獎派彩（每 $10）</div><div id="outNeedDiv" class="text-3xl font-black big">—</div><div class="text-xs text-[var(--muted-foreground)]">= 總投注 ÷ 中獎機率 ÷ 每注單位數</div></div>
+    </div>
+    <div id="legBreakdown" class="text-xs text-[var(--muted-foreground)] space-y-1"></div>
+  </section>
+
+  <section class="card p-4 text-xs text-[var(--muted-foreground)] space-y-1">
+    <div class="font-bold text-sm text-[var(--foreground)]">點樣解讀</div>
+    <div>• 冇多寶時，三T 每投 $1 平均只回收 $0.75，係所有彩池中抽水最重之一，長線一定蝕。</div>
+    <div>• 多寶愈大、彩池相對愈細，平均回收愈高；超過 100% 就係阿酷所講「有累積先好賭」嘅數學根據。</div>
+    <div>• 「打和所需派彩」用嚟對比預計派彩：如果你揀嘅組合多冷門，預計派彩高過呢個數，代表以模型計有正期望值。</div>
+    <div>• 每關頭 3 名機率由每匹馬嘅模型獨贏機率，用 Plackett-Luce 模型推算（同其他 App 用同一套數據）。純屬研究參考，請量力而為。</div>
+  </section>
+</div>
+
+<script>
+/*__RACES__*/
+
+const state = {
+  legs: [
+    { raceId: "HV_R4", mode: "box", bankers: [], picks: [] },
+    { raceId: "HV_R5", mode: "box", bankers: [], picks: [] },
+    { raceId: "HV_R6", mode: "box", bankers: [], picks: [] }
+  ]
+};
+
+const raceById = id => RACES.find(r => r.id === id) || RACES[0];
+const nCr = (n, r) => { if (r < 0 || r > n) return 0; let v = 1; for (let i = 1; i <= r; i++) v = v * (n - i + 1) / i; return Math.round(v); };
+const fmt = v => "HK$" + Math.round(v).toLocaleString("en-US");
+
+// Normalised win probabilities for one race
+function winProbs(race) {
+  const s = race.horses.reduce((a, h) => a + h.win, 0);
+  const m = {}; race.horses.forEach(h => m[h.no] = h.win / s); return m;
+}
+// Plackett-Luce probability that {a,b,c} fill the top 3 in any order
+function pTop3Set(p, a, b, c) {
+  const perms = [[a,b,c],[a,c,b],[b,a,c],[b,c,a],[c,a,b],[c,b,a]];
+  let t = 0;
+  for (const [x, y, z] of perms) t += p[x] * (p[y] / (1 - p[x])) * (p[z] / (1 - p[x] - p[y]));
+  return t;
+}
+function combos3(arr) { const out = []; for (let i = 0; i < arr.length; i++) for (let j = i + 1; j < arr.length; j++) for (let k = j + 1; k < arr.length; k++) out.push([arr[i], arr[j], arr[k]]); return out; }
+
+// All 3-horse sets covered by a leg selection
+function legSets(leg) {
+  if (leg.mode === "banker") {
+    const B = leg.bankers, L = leg.picks;
+    if (B.length < 1 || B.length > 2) return [];
+    const need = 3 - B.length;
+    if (L.length < need) return [];
+    const subs = need === 1 ? L.map(x => [x]) : (() => { const o = []; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) o.push([L[i], L[j]]); return o; })();
+    return subs.map(s => [...B, ...s]);
+  }
+  return leg.picks.length >= 3 ? combos3(leg.picks) : [];
+}
+function legHitProb(leg) {
+  const p = winProbs(raceById(leg.raceId));
+  return legSets(leg).reduce((a, [x, y, z]) => a + pTop3Set(p, x, y, z), 0);
+}
+
+function renderLegs() {
+  const wrap = document.getElementById("legs");
+  wrap.innerHTML = state.legs.map((leg, li) => {
+    const race = raceById(leg.raceId);
+    const opts = RACES.map(r => `<option value="${r.id}" ${r.id === leg.raceId ? "selected" : ""}>${r.label}</option>`).join("");
+    const chips = race.horses.map((h, idx) => {
+      const isB = leg.bankers.includes(h.no), isP = leg.picks.includes(h.no);
+      return `<button class="chip btn-3d text-left text-xs px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)]" data-leg="${li}" data-no="${h.no}" data-on="${isP}" data-banker="${isB}">
+        <div class="flex justify-between gap-1"><span class="font-black">${isB ? "★" : ""}${h.no} ${h.name}</span><span class="font-mono">${h.win.toFixed(1)}%</span></div>
+        <div class="opacity-80">${h.jockey} · ${h.draw}檔 ${idx < 3 ? "· 模型#" + (idx + 1) : ""}</div></button>`;
+    }).join("");
+    const ph = legHitProb(leg);
+    return `<div class="rounded-xl border border-[var(--border)] p-3 space-y-2 bg-[var(--content)]">
+      <div class="flex items-center justify-between gap-2">
+        <div class="font-black">第 ${li + 1} 關</div>
+        <select class="legRace text-xs" data-leg="${li}">${opts}</select>
+      </div>
+      <div class="text-xs text-[var(--muted-foreground)] truncate">${race.title}</div>
+      <div class="flex gap-1">
+        <button class="seg legMode btn-3d text-xs px-2.5 py-1 rounded-lg border border-[var(--border)]" data-leg="${li}" data-mode="box" aria-pressed="${leg.mode === "box"}">複式</button>
+        <button class="seg legMode btn-3d text-xs px-2.5 py-1 rounded-lg border border-[var(--border)]" data-leg="${li}" data-mode="banker" aria-pressed="${leg.mode === "banker"}">膽拖</button>
+        <div class="ml-auto text-xs self-center">本關中機率 <b class="font-mono">${(ph * 100).toFixed(1)}%</b></div>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5">${chips}</div>
+    </div>`;
+  }).join("");
+
+  wrap.querySelectorAll(".chip").forEach(btn => btn.addEventListener("click", () => {
+    const leg = state.legs[+btn.dataset.leg], no = +btn.dataset.no;
+    if (leg.bankers.includes(no)) leg.bankers = leg.bankers.filter(x => x !== no);
+    else if (leg.picks.includes(no)) leg.picks = leg.picks.filter(x => x !== no);
+    else if (leg.mode === "banker" && leg.bankers.length < 1) leg.bankers.push(no);
+    else leg.picks.push(no);
+    renderAll();
+  }));
+  wrap.querySelectorAll(".legRace").forEach(sel => sel.addEventListener("change", () => {
+    const leg = state.legs[+sel.dataset.leg]; leg.raceId = sel.value; leg.bankers = []; leg.picks = []; renderAll();
+  }));
+  wrap.querySelectorAll(".legMode").forEach(btn => btn.addEventListener("click", () => {
+    const leg = state.legs[+btn.dataset.leg]; leg.mode = btn.dataset.mode;
+    if (leg.mode === "box") { leg.picks = [...leg.bankers, ...leg.picks]; leg.bankers = []; }
+    else if (!leg.bankers.length && leg.picks.length) leg.bankers = [leg.picks.shift()];
+    renderAll();
+  }));
+}
+
+function renderJackpot() {
+  const J = Math.max(0, +document.getElementById("inJackpot").value || 0);
+  const T = Math.max(1, +document.getElementById("inPool").value || 1);
+  const ev = 0.75 + J / T;
+  document.getElementById("outEv").textContent = "$" + ev.toFixed(3);
+  document.getElementById("outEv").style.color = ev >= 1 ? "var(--success)" : ev >= 0.9 ? "var(--warning)" : "var(--error)";
+  document.getElementById("outBreak").textContent = fmt(T * 0.25);
+  const v = document.getElementById("outVerdict");
+  if (ev >= 1.05) { v.textContent = "✅ 正期望值，值博"; v.style.color = "var(--success)"; }
+  else if (ev >= 1) { v.textContent = "🟡 接近打和"; v.style.color = "var(--warning)"; }
+  else if (ev >= 0.9) { v.textContent = "⚠️ 有多寶但仍蝕水"; v.style.color = "var(--warning)"; }
+  else { v.textContent = "❌ 冇累積，唔值博"; v.style.color = "var(--error)"; }
+  const bar = document.getElementById("evBar");
+  bar.style.width = Math.min(100, ev / 1.5 * 100) + "%";
+  bar.style.background = ev >= 1 ? "var(--success)" : "var(--warning)";
+  return { J, T, ev };
+}
+
+function renderTicket() {
+  const unit = +document.getElementById("inUnit").value;
+  const counts = state.legs.map(l => legSets(l).length);
+  const combos = counts[0] * counts[1] * counts[2];
+  const stake = combos * unit;
+  document.getElementById("outCombos").textContent = combos.toLocaleString("en-US");
+  document.getElementById("outStake").textContent = fmt(stake);
+  const rule = document.getElementById("outRule");
+  if (!combos) { rule.textContent = "每關最少要揀齊 3 匹"; rule.style.color = "var(--muted-foreground)"; }
+  else if (unit === 10) { rule.textContent = "標準注 OK"; rule.style.color = "var(--success)"; }
+  else if (stake >= 100) { rule.textContent = "靈活玩 OK（總額 ≥ $100）"; rule.style.color = "var(--primary)"; }
+  else { rule.textContent = "靈活玩需總額 ≥ $100"; rule.style.color = "var(--error)"; }
+
+  const ps = state.legs.map(legHitProb);
+  const pHit = ps[0] * ps[1] * ps[2];
+  const pCons = ps[0] * ps[1];
+  document.getElementById("outPHit").textContent = combos ? (pHit * 100).toFixed(2) + "%" : "—";
+  document.getElementById("outPHitOdds").textContent = combos && pHit > 0 ? `約每 ${Math.round(1 / pHit).toLocaleString("en-US")} 期中 1 次` : "";
+  document.getElementById("outPCons").textContent = combos ? (pCons * 100).toFixed(2) + "%" : "—";
+  // Break-even average dividend per $10: stake / pHit / (unit/10)
+  document.getElementById("outNeedDiv").textContent = combos && pHit > 0 ? fmt(stake / pHit / (unit / 10)) : "—";
+
+  document.getElementById("legBreakdown").innerHTML = state.legs.map((l, i) => {
+    const r = raceById(l.raceId);
+    const sel = l.mode === "banker" ? `${l.bankers.join(",")}膽拖${l.picks.join(",")}` : l.picks.join(",");
+    return `第 ${i + 1} 關 ${r.label}：${sel || "未揀"} → ${counts[i]} 組，中機率 ${(ps[i] * 100).toFixed(1)}%`;
+  }).join("<br>");
+}
+
+function renderAll() { renderLegs(); renderJackpot(); renderTicket(); }
+
+function preset(kind) {
+  state.legs.forEach(l => {
+    const top = raceById(l.raceId).horses.map(h => h.no);
+    if (kind === "top4") { l.mode = "box"; l.bankers = []; l.picks = top.slice(0, 4); }
+    if (kind === "top5") { l.mode = "box"; l.bankers = []; l.picks = top.slice(0, 5); }
+    if (kind === "bank") { l.mode = "banker"; l.bankers = [top[0]]; l.picks = top.slice(1, 5); }
+    if (kind === "clear") { l.bankers = []; l.picks = []; }
+  });
+  renderAll();
+}
+document.getElementById("btnTop4").onclick = () => preset("top4");
+document.getElementById("btnTop5").onclick = () => preset("top5");
+document.getElementById("btnBank").onclick = () => preset("bank");
+document.getElementById("btnClear").onclick = () => preset("clear");
+document.getElementById("inJackpot").oninput = renderAll;
+document.getElementById("inPool").oninput = renderAll;
+document.getElementById("inUnit").onchange = renderAll;
+document.querySelectorAll(".jpPreset").forEach(b => b.onclick = () => { document.getElementById("inJackpot").value = b.dataset.v; renderAll(); });
+
+preset("top4");
+</script>
+</body>
+</html>

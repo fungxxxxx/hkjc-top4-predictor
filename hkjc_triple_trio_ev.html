@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>三T 多寶值博率計算器 · 跑馬地 2026-12-29</title>
+<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<style>
+  body { background: var(--background); color: var(--foreground); font-family: system-ui, "Noto Sans HK", sans-serif; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; }
+  .btn-3d { transition: transform .06s, box-shadow .06s; box-shadow: 0 4px 0 var(--border); }
+  .btn-3d:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--border); }
+  .chip[data-on="true"] { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+  .chip[data-banker="true"] { background: var(--warning); color: #0f172a; border-color: var(--warning); }
+  .seg[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
+  .big { font-variant-numeric: tabular-nums; }
+  input, select { background: var(--content); border: 1px solid var(--border); color: var(--foreground); border-radius: 10px; padding: 6px 10px; }
+</style>
+
+
+
+
+
+<!--THEME-START--><style id="standalone-theme">
+:root, html.theme-dark {
+  color-scheme: dark;
+  --background:#0b1120; --foreground:#e5e7eb; --card:#111827; --content:#1f2937;
+  --border:#334155; --muted-foreground:#94a3b8; --primary:#38bdf8; --primary-foreground:#0b1120;
+  --secondary:#a78bfa; --secondary-foreground:#0b1120; --accent:#f472b6;
+  --success:#22c55e; --warning:#f59e0b; --error:#ef4444;
+  --chart-1:#38bdf8; --chart-2:#22c55e; --chart-3:#f59e0b; --chart-4:#a78bfa; --chart-5:#f472b6; --chart-6:#2dd4bf;
+}
+html.theme-light {
+  color-scheme: light;
+  --background:#f8fafc; --foreground:#0f172a; --card:#ffffff; --content:#f1f5f9;
+  --border:#cbd5e1; --muted-foreground:#475569; --primary:#0284c7; --primary-foreground:#ffffff;
+  --secondary:#7c3aed; --secondary-foreground:#ffffff; --accent:#db2777;
+  --success:#16a34a; --warning:#d97706; --error:#dc2626;
+  --chart-1:#0284c7; --chart-2:#16a34a; --chart-3:#d97706; --chart-4:#7c3aed; --chart-5:#db2777; --chart-6:#0d9488;
+}
+html, body { background-color: var(--background); color: var(--foreground); }
+#themeToggleBtn { position:fixed; right:14px; bottom:14px; z-index:99999; padding:8px 14px; border-radius:999px;
+  border:1px solid var(--border); background:var(--card); color:var(--foreground); font-size:14px; font-weight:700;
+  cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.35); }
+</style>
+<script>(function(){var t=localStorage.getItem("hkjc_theme")||"dark";document.documentElement.classList.add("theme-"+t);})();</script><!--THEME-END-->
+</head>
+<body class="p-3 sm:p-5">
+<div class="max-w-6xl mx-auto space-y-4">
+
+  <header class="card p-4 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl sm:text-2xl font-black">🎯 三T 多寶值博率計算器</h1>
+      <p class="text-xs text-[var(--muted-foreground)]">阿酷（《中華賭俠》）金句：「三T 有累積先好賭」— 用數學驗證幾時先值得落三T ｜ 跑馬地 2026-12-29</p>
+    </div>
+    <div class="text-xs text-[var(--muted-foreground)] max-w-sm">三T：指定 3 場，每場揀中頭 3 名（毋須順序）。馬會抽水 25%（彩池派返 75%），每注 HK$10，每張彩票總額 ≥ HK$100 可用靈活玩，每注最低 HK$2。</div>
+  </header>
+
+  <!-- Section 1: Jackpot EV -->
+  <section class="card p-4 space-y-3">
+    <h2 class="font-bold text-lg">① 多寶值博率：今期三T 值唔值得買？</h2>
+    <div class="grid sm:grid-cols-3 gap-3 text-sm">
+      <label class="space-y-1"><div class="text-xs text-[var(--muted-foreground)]">多寶累積（HK$）</div>
+        <input id="inJackpot" type="number" min="0" step="100000" value="0" class="w-full big" /></label>
+      <label class="space-y-1"><div class="text-xs text-[var(--muted-foreground)]">預計三T 彩池總投注額（HK$）</div>
+        <input id="inPool" type="number" min="100000" step="100000" value="15000000" class="w-full big" /></label>
+      <div class="space-y-1"><div class="text-xs text-[var(--muted-foreground)]">快速多寶情境</div>
+        <div class="flex flex-wrap gap-1.5">
+          <button class="jpPreset btn-3d text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)]" data-v="0">冇多寶</button>
+          <button class="jpPreset btn-3d text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)]" data-v="5000000">$500萬</button>
+          <button class="jpPreset btn-3d text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)]" data-v="10000000">$1,000萬</button>
+          <button class="jpPreset btn-3d text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)]" data-v="20000000">$2,000萬</button>
+        </div></div>
+    </div>
+    <div class="grid sm:grid-cols-3 gap-3">
+      <div class="rounded-xl p-3 bg-[var(--content)]"><div class="text-xs text-[var(--muted-foreground)]">每投 $1 平均預期回收</div><div id="outEv" class="text-3xl font-black big">—</div></div>
+      <div class="rounded-xl p-3 bg-[var(--content)]"><div class="text-xs text-[var(--muted-foreground)]">打和所需多寶（= 彩池 × 25%）</div><div id="outBreak" class="text-3xl font-black big">—</div></div>
+      <div class="rounded-xl p-3 bg-[var(--content)]"><div class="text-xs text-[var(--muted-foreground)]">判斷</div><div id="outVerdict" class="text-xl font-black">—</div></div>
+    </div>
+    <div class="w-full h-3 rounded-full bg-[var(--content)] overflow-hidden"><div id="evBar" class="h-full rounded-full" style="width:0%"></div></div>
+    <p class="text-xs text-[var(--muted-foreground)]">公式：預期回收 = (彩池 × 75% + 多寶) ÷ 彩池 = 0.75 + 多寶 ÷ 彩池。多寶 ≥ 彩池 × 25% 時，大眾平均預期回收先超過 100%。（簡化：未計安慰獎分配同埋多寶會吸引更多人落注、谷大彩池）</p>
+  </section>
+
+  <!-- Section 2: Ticket builder -->
+  <section class="card p-4 space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="font-bold text-lg">② 三T 揀馬：用無賠率模型計中獎機率</h2>
+      <div class="flex flex-wrap gap-1.5">
+        <button id="btnTop4" class="btn-3d text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-bold">每關模型頭 4（4×4×4）</button>
+        <button id="btnTop5" class="btn-3d text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-bold">每關模型頭 5（10×10×10）</button>
+        <button id="btnBank" class="btn-3d text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-bold">每關 1 膽拖 4 腳</button>
+        <button id="btnClear" class="btn-3d text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)]">清除</button>
+      </div>
+    </div>
+    <p class="text-xs text-[var(--muted-foreground)]">三T 場次：每關都可以自己揀場（預設第 4、5、6 場，請按馬會當日公布修改）。點一下馬匹 = 選入；揀「膽拖」模式時，第一下點選嘅係膽 ★。</p>
+    <div id="legs" class="grid lg:grid-cols-3 gap-3"></div>
+
+    <div class="grid sm:grid-cols-4 gap-3 text-sm items-end">
+      <label class="space-y-1"><div class="text-xs text-[var(--muted-foreground)]">每注金額（HK$）</div>
+        <select id="inUnit" class="w-full"><option value="10">$10（標準）</option><option value="5">$5（靈活玩）</option><option value="2">$2（靈活玩）</option></select></label>
+      <div class="rounded-xl p-3 bg-[var(--content)]"><div class="text-xs text-[var(--muted-foreground)]">注數</div><div id="outCombos" class="text-2xl font-black big">0</div></div>
+      <div class="rounded-xl p-3 bg-[var(--content)]"><div class="text-xs text-[var(--muted-foreground)]">總投注</div><div id="outStake" class="text-2xl font-black big">$0</div></div>
+      <div class="rounded-xl p-3 bg-[var(--content)]"><div class="text-xs text-[var(--muted-foreground)]">規則</div><div id="outRule" class="text-sm font-bold">—</div></div>
+    </div>
+
+    <div class="grid sm:grid-cols-3 gap-3">
+      <div class="rounded-xl p-3 bg-[var(--content)]"><div class="text-xs text-[var(--muted-foreground)]">模型：三關全中機率（正獎）</div><div id="outPHit" class="text-3xl font-black big">—</div><div id="outPHitOdds" class="text-xs text-[var(--muted-foreground)]"></div></div>
+      <div class="rounded-xl p-3 bg-[var(--content)]"><div class="text-xs text-[var(--muted-foreground)]">模型：首兩關中機率（安慰獎）</div><div id="outPCons" class="text-3xl font-black big">—</div></div>
+      <div class="rounded-xl p-3 bg-[var(--content)]"><div class="text-xs text-[var(--muted-foreground)]">打和所需平均正獎派彩（每 $10）</div><div id="outNeedDiv" class="text-3xl font-black big">—</div><div class="text-xs text-[var(--muted-foreground)]">= 總投注 ÷ 中獎機率 ÷ 每注單位數</div></div>
+    </div>
+    <div id="legBreakdown" class="text-xs text-[var(--muted-foreground)] space-y-1"></div>
+  </section>
+
+  <section class="card p-4 text-xs text-[var(--muted-foreground)] space-y-1">
+    <div class="font-bold text-sm text-[var(--foreground)]">點樣解讀</div>
+    <div>• 冇多寶時，三T 每投 $1 平均只回收 $0.75，係所有彩池中抽水最重之一，長線一定蝕。</div>
+    <div>• 多寶愈大、彩池相對愈細，平均回收愈高；超過 100% 就係阿酷所講「有累積先好賭」嘅數學根據。</div>
+    <div>• 「打和所需派彩」用嚟對比預計派彩：如果你揀嘅組合多冷門，預計派彩高過呢個數，代表以模型計有正期望值。</div>
+    <div>• 每關頭 3 名機率由每匹馬嘅模型獨贏機率，用 Plackett-Luce 模型推算（同其他 App 用同一套數據）。純屬研究參考，請量力而為。</div>
+  </section>
+</div>
+
+<script>
+const RACES = [{"id": "HV_R1", "no": 1, "label": "R1 1650m", "title": "第1場 調景嶺讓賽 (1650m 五班)", "conf": 73.2, "star": false, "horses": [{"no": 8, "name": "銳一", "jockey": "杜苑欣", "draw": 9, "wt": 126, "style": "居中", "top4": 92.7, "win": 41.0, "pla": 84.3}, {"no": 7, "name": "獎星", "jockey": "潘明輝", "draw": 2, "wt": 128, "style": "前置", "top4": 61.8, "win": 14.8, "pla": 47.8}, {"no": 5, "name": "星光快驅", "jockey": "奧爾民", "draw": 3, "wt": 133, "style": "後上", "top4": 40.1, "win": 8.0, "pla": 27.6}, {"no": 1, "name": "開心五月", "jockey": "袁幸堯", "draw": 8, "wt": 135, "style": "前置", "top4": 37.8, "win": 6.9, "pla": 26.2}, {"no": 2, "name": "無極勇將", "jockey": "麥文堅", "draw": 4, "wt": 133, "style": "後上", "top4": 37.1, "win": 7.0, "pla": 26.3}, {"no": 6, "name": "安定神駒", "jockey": "黎應揚", "draw": 5, "wt": 130, "style": "後上", "top4": 33.4, "win": 6.1, "pla": 23.1}, {"no": 4, "name": "勝利君子", "jockey": "何澤堯", "draw": 1, "wt": 133, "style": "居中", "top4": 32.8, "win": 5.6, "pla": 22.9}, {"no": 3, "name": "健康小馬", "jockey": "艾道拿", "draw": 11, "wt": 133, "style": "後上", "top4": 25.5, "win": 4.4, "pla": 17.3}, {"no": 10, "name": "駟跑得", "jockey": "金誠剛", "draw": 6, "wt": 121, "style": "居中", "top4": 16.7, "win": 2.7, "pla": 10.9}, {"no": 9, "name": "幸運福星", "jockey": "梁家俊", "draw": 10, "wt": 124, "style": "前置", "top4": 10.7, "win": 1.8, "pla": 6.4}, {"no": 11, "name": "揚威四海", "jockey": "楊明綸", "draw": 7, "wt": 118, "style": "居中", "top4": 6.8, "win": 0.9, "pla": 4.1}, {"no": 12, "name": "至高心得", "jockey": "蔡明紹", "draw": 12, "wt": 115, "style": "居中", "top4": 4.7, "win": 0.9, "pla": 3.2}]}, {"id": "HV_R2", "no": 2, "label": "R2 1200m", "title": "第2場 上環讓賽 (1200m 五班)", "conf": 95.0, "star": true, "horses": [{"no": 1, "name": "焦點", "jockey": "潘頓", "draw": 6, "wt": 135, "style": "後上", "top4": 99.1, "win": 65.3, "pla": 96.3}, {"no": 9, "name": "果然僥倖", "jockey": "紀仁安", "draw": 9, "wt": 123, "style": "前置", "top4": 60.5, "win": 8.6, "pla": 44.0}, {"no": 3, "name": "有盈勇士", "jockey": "麥文堅", "draw": 2, "wt": 133, "style": "居中", "top4": 41.0, "win": 4.7, "pla": 28.4}, {"no": 8, "name": "雙子美麗", "jockey": "艾兆禮", "draw": 8, "wt": 124, "style": "領放", "top4": 34.3, "win": 4.1, "pla": 23.6}, {"no": 6, "name": "順成之星", "jockey": "奧爾民", "draw": 4, "wt": 126, "style": "後上", "top4": 31.8, "win": 3.7, "pla": 21.2}, {"no": 7, "name": "旭能精英", "jockey": "梁家俊", "draw": 5, "wt": 125, "style": "居中", "top4": 24.8, "win": 2.5, "pla": 15.9}, {"no": 4, "name": "豪邁先登", "jockey": "金誠剛", "draw": 12, "wt": 132, "style": "後上", "top4": 20.6, "win": 2.0, "pla": 13.2}, {"no": 10, "name": "歷險大將", "jockey": "巴度", "draw": 7, "wt": 122, "style": "居中", "top4": 20.4, "win": 1.9, "pla": 12.9}, {"no": 5, "name": "添喜運", "jockey": "潘明輝", "draw": 11, "wt": 131, "style": "領放", "top4": 20.1, "win": 2.2, "pla": 12.9}, {"no": 11, "name": "迅意", "jockey": "蔡明紹", "draw": 3, "wt": 118, "style": "後上", "top4": 19.7, "win": 2.1, "pla": 12.9}, {"no": 2, "name": "銳高", "jockey": "杜苑欣", "draw": 1, "wt": 134, "style": "前置", "top4": 18.7, "win": 2.0, "pla": 12.6}, {"no": 12, "name": "怡昌奇兵", "jockey": "田泰安", "draw": 10, "wt": 118, "style": "後上", "top4": 9.0, "win": 0.9, "pla": 6.1}]}, {"id": "HV_R3", "no": 3, "label": "R3 1200m", "title": "第3場 寶琳讓賽 (1200m 四班)", "conf": 73.8, "star": false, "horses": [{"no": 8, "name": "領航多福", "jockey": "艾道拿", "draw": 11, "wt": 121, "style": "居中", "top4": 82.5, "win": 29.6, "pla": 71.2}, {"no": 12, "name": "團結戰靈", "jockey": "田泰安", "draw": 5, "wt": 116, "style": "居中", "top4": 56.5, "win": 13.9, "pla": 42.5}, {"no": 9, "name": "昇龍戰駒", "jockey": "何澤堯", "draw": 2, "wt": 121, "style": "後上", "top4": 51.3, "win": 12.4, "pla": 38.1}, {"no": 3, "name": "沙井之友", "jockey": "麥文堅", "draw": 7, "wt": 129, "style": "前置", "top4": 45.6, "win": 9.8, "pla": 33.5}, {"no": 1, "name": "騰龍四海", "jockey": "袁幸堯", "draw": 10, "wt": 130, "style": "前置", "top4": 37.1, "win": 7.8, "pla": 26.9}, {"no": 6, "name": "比特星", "jockey": "黎應揚", "draw": 8, "wt": 126, "style": "前置", "top4": 34.0, "win": 7.4, "pla": 23.6}, {"no": 7, "name": "老鼠斑", "jockey": "黃智弘", "draw": 9, "wt": 125, "style": "前置", "top4": 33.1, "win": 7.8, "pla": 23.0}, {"no": 5, "name": "極速鵰神", "jockey": "金誠剛", "draw": 1, "wt": 127, "style": "領放", "top4": 28.8, "win": 5.8, "pla": 20.3}, {"no": 11, "name": "棉棉日上", "jockey": "潘明輝", "draw": 12, "wt": 118, "style": "居中", "top4": 13.0, "win": 2.5, "pla": 8.8}, {"no": 10, "name": "永福", "jockey": "杜苑欣", "draw": 4, "wt": 120, "style": "前置", "top4": 8.9, "win": 1.3, "pla": 5.9}, {"no": 2, "name": "通情達理", "jockey": "黃寶妮", "draw": 6, "wt": 130, "style": "居中", "top4": 5.2, "win": 0.9, "pla": 3.4}, {"no": 4, "name": "埗埼豐", "jockey": "巫顯東", "draw": 3, "wt": 127, "style": "後上", "top4": 4.0, "win": 0.7, "pla": 3.0}]}, {"id": "HV_R4", "no": 4, "label": "R4 1650m", "title": "第4場 筲箕灣讓賽 (1650m 四班)", "conf": 88.0, "star": false, "horses": [{"no": 8, "name": "金駒永騰", "jockey": "巴度", "draw": 7, "wt": 126, "style": "領放", "top4": 81.0, "win": 26.2, "pla": 67.0}, {"no": 4, "name": "勤德天下", "jockey": "麥文堅", "draw": 12, "wt": 132, "style": "後上", "top4": 76.8, "win": 22.4, "pla": 61.8}, {"no": 9, "name": "同心", "jockey": "何澤堯", "draw": 6, "wt": 125, "style": "居中", "top4": 72.7, "win": 18.4, "pla": 55.5}, {"no": 6, "name": "知道穩勝", "jockey": "潘頓", "draw": 3, "wt": 133, "style": "居中", "top4": 51.7, "win": 10.6, "pla": 36.4}, {"no": 1, "name": "龍虎精神", "jockey": "艾兆禮", "draw": 9, "wt": 135, "style": "居中", "top4": 36.6, "win": 7.2, "pla": 25.2}, {"no": 10, "name": "東方寶寶", "jockey": "袁幸堯", "draw": 8, "wt": 119, "style": "前置", "top4": 29.5, "win": 5.5, "pla": 20.0}, {"no": 5, "name": "鵲橋飛昇", "jockey": "奧爾民", "draw": 1, "wt": 130, "style": "後上", "top4": 15.7, "win": 3.1, "pla": 10.6}, {"no": 3, "name": "有財有勢", "jockey": "黎應揚", "draw": 5, "wt": 133, "style": "後上", "top4": 13.8, "win": 2.4, "pla": 8.9}, {"no": 11, "name": "辣得爽利", "jockey": "潘明輝", "draw": 10, "wt": 118, "style": "居中", "top4": 9.8, "win": 2.0, "pla": 6.7}, {"no": 12, "name": "精彩勇將", "jockey": "杜苑欣", "draw": 11, "wt": 117, "style": "後上", "top4": 5.6, "win": 0.9, "pla": 3.5}, {"no": 2, "name": "勝本善", "jockey": "金誠剛", "draw": 4, "wt": 134, "style": "後上", "top4": 5.0, "win": 0.8, "pla": 3.3}, {"no": 7, "name": "順天從人", "jockey": "楊明綸", "draw": 2, "wt": 127, "style": "後上", "top4": 1.9, "win": 0.1, "pla": 1.1}]}, {"id": "HV_R5", "no": 5, "label": "R5 1000m", "title": "第5場 北角讓賽 (1000m 四班)", "conf": 88.8, "star": false, "horses": [{"no": 2, "name": "鄉村威龍", "jockey": "艾兆禮", "draw": 4, "wt": 133, "style": "領放", "top4": 89.0, "win": 34.3, "pla": 77.6}, {"no": 5, "name": "飛來閃耀", "jockey": "潘頓", "draw": 9, "wt": 129, "style": "居中", "top4": 81.8, "win": 24.7, "pla": 68.6}, {"no": 1, "name": "星球勇士", "jockey": "艾道拿", "draw": 8, "wt": 135, "style": "領放", "top4": 51.2, "win": 10.5, "pla": 35.7}, {"no": 11, "name": "馬運高", "jockey": "杜苑欣", "draw": 3, "wt": 118, "style": "領放", "top4": 43.6, "win": 7.7, "pla": 29.7}, {"no": 3, "name": "超強六十", "jockey": "麥文堅", "draw": 10, "wt": 130, "style": "居中", "top4": 38.8, "win": 6.5, "pla": 25.7}, {"no": 8, "name": "路路勁", "jockey": "紀仁安", "draw": 7, "wt": 125, "style": "前置", "top4": 38.5, "win": 7.3, "pla": 26.1}, {"no": 6, "name": "凝聚美麗", "jockey": "巴度", "draw": 1, "wt": 126, "style": "前置", "top4": 22.5, "win": 3.6, "pla": 14.4}, {"no": 7, "name": "友駿同心", "jockey": "奧爾民", "draw": 6, "wt": 125, "style": "居中", "top4": 15.2, "win": 2.2, "pla": 9.6}, {"no": 12, "name": "巨靈神", "jockey": "楊明綸", "draw": 11, "wt": 117, "style": "領放", "top4": 8.0, "win": 1.2, "pla": 5.5}, {"no": 9, "name": "贏得自在", "jockey": "田泰安", "draw": 12, "wt": 124, "style": "居中", "top4": 4.4, "win": 0.8, "pla": 2.7}, {"no": 4, "name": "定風波", "jockey": "黃智弘", "draw": 5, "wt": 129, "style": "領放", "top4": 4.2, "win": 0.9, "pla": 2.7}, {"no": 10, "name": "發財金鞍", "jockey": "蔡明紹", "draw": 2, "wt": 123, "style": "前置", "top4": 2.8, "win": 0.3, "pla": 1.9}]}, {"id": "HV_R6", "no": 6, "label": "R6 1200m", "title": "第6場 寶琳讓賽 (1200m 四班)", "conf": 95.0, "star": true, "horses": [{"no": 2, "name": "靖哥哥", "jockey": "袁幸堯", "draw": 1, "wt": 132, "style": "前置", "top4": 94.1, "win": 39.8, "pla": 85.4}, {"no": 8, "name": "領袖勁力", "jockey": "巴度", "draw": 2, "wt": 129, "style": "前置", "top4": 84.0, "win": 25.4, "pla": 70.6}, {"no": 3, "name": "環球英雄", "jockey": "麥文堅", "draw": 9, "wt": 132, "style": "前置", "top4": 60.6, "win": 10.8, "pla": 43.5}, {"no": 6, "name": "鴻圖新星", "jockey": "艾道拿", "draw": 5, "wt": 130, "style": "居中", "top4": 28.3, "win": 4.2, "pla": 17.6}, {"no": 5, "name": "智勝一籌", "jockey": "潘明輝", "draw": 3, "wt": 131, "style": "領放", "top4": 28.3, "win": 4.5, "pla": 17.8}, {"no": 11, "name": "歷勝", "jockey": "何澤堯", "draw": 12, "wt": 119, "style": "居中", "top4": 25.5, "win": 4.0, "pla": 15.8}, {"no": 1, "name": "蓮冠皇", "jockey": "黎應揚", "draw": 7, "wt": 135, "style": "居中", "top4": 23.0, "win": 3.3, "pla": 14.8}, {"no": 12, "name": "勝多多", "jockey": "艾兆禮", "draw": 6, "wt": 118, "style": "居中", "top4": 20.8, "win": 3.3, "pla": 13.0}, {"no": 10, "name": "牛精新星", "jockey": "杜苑欣", "draw": 4, "wt": 120, "style": "居中", "top4": 9.8, "win": 1.4, "pla": 5.7}, {"no": 7, "name": "駿驃第一", "jockey": "梁家俊", "draw": 8, "wt": 129, "style": "前置", "top4": 9.5, "win": 1.2, "pla": 6.0}, {"no": 4, "name": "駿毅快車", "jockey": "紀仁安", "draw": 11, "wt": 131, "style": "居中", "top4": 8.9, "win": 1.1, "pla": 5.2}, {"no": 9, "name": "文明福星", "jockey": "班德禮", "draw": 10, "wt": 123, "style": "前置", "top4": 7.2, "win": 1.1, "pla": 4.8}]}, {"id": "HV_R7", "no": 7, "label": "R7 1650m", "title": "第7場 堅尼地城讓賽 (1650m 三班)", "conf": 92.7, "star": false, "horses": [{"no": 7, "name": "金錢遊戲", "jockey": "潘頓", "draw": 7, "wt": 121, "style": "居中", "top4": 94.2, "win": 45.1, "pla": 86.5}, {"no": 3, "name": "風將", "jockey": "麥文堅", "draw": 4, "wt": 129, "style": "前置", "top4": 57.1, "win": 11.5, "pla": 41.9}, {"no": 2, "name": "中國心", "jockey": "艾道拿", "draw": 10, "wt": 129, "style": "前置", "top4": 51.5, "win": 9.3, "pla": 36.9}, {"no": 5, "name": "細水長流", "jockey": "艾兆禮", "draw": 6, "wt": 122, "style": "居中", "top4": 50.5, "win": 9.3, "pla": 35.6}, {"no": 12, "name": "卓越蒨鋒", "jockey": "巴度", "draw": 3, "wt": 117, "style": "領放", "top4": 37.2, "win": 6.6, "pla": 25.7}, {"no": 10, "name": "紫辰之星", "jockey": "紀仁安", "draw": 12, "wt": 120, "style": "後上", "top4": 32.2, "win": 5.2, "pla": 22.1}, {"no": 1, "name": "將義", "jockey": "何澤堯", "draw": 1, "wt": 134, "style": "居中", "top4": 22.0, "win": 3.8, "pla": 14.6}, {"no": 9, "name": "勁進駒", "jockey": "鍾易禮", "draw": 11, "wt": 120, "style": "領放", "top4": 13.2, "win": 2.1, "pla": 8.8}, {"no": 6, "name": "哥倫布", "jockey": "黃智弘", "draw": 8, "wt": 121, "style": "後上", "top4": 13.0, "win": 2.3, "pla": 8.8}, {"no": 4, "name": "凌登", "jockey": "黎應揚", "draw": 5, "wt": 135, "style": "領放", "top4": 13.0, "win": 2.0, "pla": 8.2}, {"no": 8, "name": "天時威威", "jockey": "蔡明紹", "draw": 9, "wt": 121, "style": "領放", "top4": 12.7, "win": 2.1, "pla": 8.8}, {"no": 11, "name": "小丰匠", "jockey": "潘明輝", "draw": 2, "wt": 118, "style": "後上", "top4": 3.3, "win": 0.6, "pla": 2.3}]}, {"id": "HV_R8", "no": 8, "label": "R8 1200m", "title": "第8場 柴灣讓賽 (1200m 三班)", "conf": 95.0, "star": true, "horses": [{"no": 5, "name": "何方來聲", "jockey": "潘頓", "draw": 11, "wt": 124, "style": "領放", "top4": 94.8, "win": 44.9, "pla": 87.5}, {"no": 10, "name": "創寶駒", "jockey": "巴度", "draw": 5, "wt": 119, "style": "居中", "top4": 73.6, "win": 16.8, "pla": 56.1}, {"no": 6, "name": "輝灑自如", "jockey": "袁幸堯", "draw": 10, "wt": 123, "style": "前置", "top4": 56.8, "win": 10.9, "pla": 39.8}, {"no": 1, "name": "俏眼光", "jockey": "麥文堅", "draw": 3, "wt": 135, "style": "居中", "top4": 36.6, "win": 6.2, "pla": 25.1}, {"no": 11, "name": "黃金大亨", "jockey": "黃智弘", "draw": 2, "wt": 117, "style": "前置", "top4": 30.2, "win": 4.9, "pla": 19.9}, {"no": 2, "name": "馬達", "jockey": "田泰安", "draw": 9, "wt": 131, "style": "領放", "top4": 28.9, "win": 4.5, "pla": 19.7}, {"no": 4, "name": "朗日自強", "jockey": "梁家俊", "draw": 12, "wt": 126, "style": "前置", "top4": 27.9, "win": 4.5, "pla": 18.4}, {"no": 8, "name": "禾道豐", "jockey": "艾兆禮", "draw": 4, "wt": 121, "style": "後上", "top4": 15.9, "win": 2.7, "pla": 10.4}, {"no": 3, "name": "好節拍", "jockey": "黎應揚", "draw": 7, "wt": 130, "style": "後上", "top4": 10.8, "win": 1.3, "pla": 7.2}, {"no": 7, "name": "天賦之才", "jockey": "楊明綸", "draw": 1, "wt": 122, "style": "後上", "top4": 9.3, "win": 1.1, "pla": 6.0}, {"no": 9, "name": "開心福星", "jockey": "潘明輝", "draw": 8, "wt": 120, "style": "前置", "top4": 8.4, "win": 1.3, "pla": 5.5}, {"no": 12, "name": "自動自覺", "jockey": "杜苑欣", "draw": 6, "wt": 117, "style": "前置", "top4": 6.8, "win": 0.9, "pla": 4.3}]}, {"id": "HV_R9", "no": 9, "label": "R9 1200m", "title": "第9場 柴灣讓賽 (1200m 三班)", "conf": 87.9, "star": false, "horses": [{"no": 8, "name": "傑出雷霆", "jockey": "田泰安", "draw": 6, "wt": 126, "style": "居中", "top4": 77.5, "win": 24.3, "pla": 63.1}, {"no": 4, "name": "雪毽神駒", "jockey": "黎應揚", "draw": 10, "wt": 131, "style": "居中", "top4": 72.4, "win": 21.6, "pla": 57.8}, {"no": 1, "name": "加州本事", "jockey": "杜苑欣", "draw": 9, "wt": 135, "style": "領放", "top4": 62.0, "win": 15.4, "pla": 47.8}, {"no": 2, "name": "踏雪尋梅", "jockey": "奧爾民", "draw": 8, "wt": 135, "style": "領放", "top4": 44.7, "win": 10.7, "pla": 32.7}, {"no": 3, "name": "福星小子", "jockey": "麥文堅", "draw": 5, "wt": 131, "style": "居中", "top4": 34.6, "win": 6.6, "pla": 24.1}, {"no": 5, "name": "耀寶", "jockey": "巴度", "draw": 3, "wt": 129, "style": "後上", "top4": 32.9, "win": 6.9, "pla": 23.2}, {"no": 9, "name": "使命必得", "jockey": "蔡明紹", "draw": 2, "wt": 124, "style": "領放", "top4": 16.7, "win": 3.4, "pla": 11.2}, {"no": 11, "name": "風采人生", "jockey": "黃智弘", "draw": 7, "wt": 120, "style": "領放", "top4": 15.8, "win": 3.0, "pla": 10.6}, {"no": 10, "name": "贏完又贏", "jockey": "巫顯東", "draw": 4, "wt": 121, "style": "後上", "top4": 15.7, "win": 2.9, "pla": 10.3}, {"no": 6, "name": "高士威勁", "jockey": "袁幸堯", "draw": 11, "wt": 126, "style": "領放", "top4": 13.1, "win": 2.4, "pla": 9.2}, {"no": 7, "name": "得道猴王", "jockey": "鍾易禮", "draw": 12, "wt": 126, "style": "居中", "top4": 10.7, "win": 2.0, "pla": 7.2}, {"no": 12, "name": "活力禾道", "jockey": "楊明綸", "draw": 1, "wt": 119, "style": "後上", "top4": 3.8, "win": 0.8, "pla": 2.8}]}];
+
+const state = {
+  legs: [
+    { raceId: "HV_R4", mode: "box", bankers: [], picks: [] },
+    { raceId: "HV_R5", mode: "box", bankers: [], picks: [] },
+    { raceId: "HV_R6", mode: "box", bankers: [], picks: [] }
+  ]
+};
+
+const raceById = id => RACES.find(r => r.id === id) || RACES[0];
+const nCr = (n, r) => { if (r < 0 || r > n) return 0; let v = 1; for (let i = 1; i <= r; i++) v = v * (n - i + 1) / i; return Math.round(v); };
+const fmt = v => "HK$" + Math.round(v).toLocaleString("en-US");
+
+// Normalised win probabilities for one race
+function winProbs(race) {
+  const s = race.horses.reduce((a, h) => a + h.win, 0);
+  const m = {}; race.horses.forEach(h => m[h.no] = h.win / s); return m;
+}
+// Plackett-Luce probability that {a,b,c} fill the top 3 in any order
+function pTop3Set(p, a, b, c) {
+  const perms = [[a,b,c],[a,c,b],[b,a,c],[b,c,a],[c,a,b],[c,b,a]];
+  let t = 0;
+  for (const [x, y, z] of perms) t += p[x] * (p[y] / (1 - p[x])) * (p[z] / (1 - p[x] - p[y]));
+  return t;
+}
+function combos3(arr) { const out = []; for (let i = 0; i < arr.length; i++) for (let j = i + 1; j < arr.length; j++) for (let k = j + 1; k < arr.length; k++) out.push([arr[i], arr[j], arr[k]]); return out; }
+
+// All 3-horse sets covered by a leg selection
+function legSets(leg) {
+  if (leg.mode === "banker") {
+    const B = leg.bankers, L = leg.picks;
+    if (B.length < 1 || B.length > 2) return [];
+    const need = 3 - B.length;
+    if (L.length < need) return [];
+    const subs = need === 1 ? L.map(x => [x]) : (() => { const o = []; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) o.push([L[i], L[j]]); return o; })();
+    return subs.map(s => [...B, ...s]);
+  }
+  return leg.picks.length >= 3 ? combos3(leg.picks) : [];
+}
+function legHitProb(leg) {
+  const p = winProbs(raceById(leg.raceId));
+  return legSets(leg).reduce((a, [x, y, z]) => a + pTop3Set(p, x, y, z), 0);
+}
+
+function renderLegs() {
+  const wrap = document.getElementById("legs");
+  wrap.innerHTML = state.legs.map((leg, li) => {
+    const race = raceById(leg.raceId);
+    const opts = RACES.map(r => `<option value="${r.id}" ${r.id === leg.raceId ? "selected" : ""}>${r.label}</option>`).join("");
+    const chips = race.horses.map((h, idx) => {
+      const isB = leg.bankers.includes(h.no), isP = leg.picks.includes(h.no);
+      return `<button class="chip btn-3d text-left text-xs px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)]" data-leg="${li}" data-no="${h.no}" data-on="${isP}" data-banker="${isB}">
+        <div class="flex justify-between gap-1"><span class="font-black">${isB ? "★" : ""}${h.no} ${h.name}</span><span class="font-mono">${h.win.toFixed(1)}%</span></div>
+        <div class="opacity-80">${h.jockey} · ${h.draw}檔 ${idx < 3 ? "· 模型#" + (idx + 1) : ""}</div></button>`;
+    }).join("");
+    const ph = legHitProb(leg);
+    return `<div class="rounded-xl border border-[var(--border)] p-3 space-y-2 bg-[var(--content)]">
+      <div class="flex items-center justify-between gap-2">
+        <div class="font-black">第 ${li + 1} 關</div>
+        <select class="legRace text-xs" data-leg="${li}">${opts}</select>
+      </div>
+      <div class="text-xs text-[var(--muted-foreground)] truncate">${race.title}</div>
+      <div class="flex gap-1">
+        <button class="seg legMode btn-3d text-xs px-2.5 py-1 rounded-lg border border-[var(--border)]" data-leg="${li}" data-mode="box" aria-pressed="${leg.mode === "box"}">複式</button>
+        <button class="seg legMode btn-3d text-xs px-2.5 py-1 rounded-lg border border-[var(--border)]" data-leg="${li}" data-mode="banker" aria-pressed="${leg.mode === "banker"}">膽拖</button>
+        <div class="ml-auto text-xs self-center">本關中機率 <b class="font-mono">${(ph * 100).toFixed(1)}%</b></div>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5">${chips}</div>
+    </div>`;
+  }).join("");
+
+  wrap.querySelectorAll(".chip").forEach(btn => btn.addEventListener("click", () => {
+    const leg = state.legs[+btn.dataset.leg], no = +btn.dataset.no;
+    if (leg.bankers.includes(no)) leg.bankers = leg.bankers.filter(x => x !== no);
+    else if (leg.picks.includes(no)) leg.picks = leg.picks.filter(x => x !== no);
+    else if (leg.mode === "banker" && leg.bankers.length < 1) leg.bankers.push(no);
+    else leg.picks.push(no);
+    renderAll();
+  }));
+  wrap.querySelectorAll(".legRace").forEach(sel => sel.addEventListener("change", () => {
+    const leg = state.legs[+sel.dataset.leg]; leg.raceId = sel.value; leg.bankers = []; leg.picks = []; renderAll();
+  }));
+  wrap.querySelectorAll(".legMode").forEach(btn => btn.addEventListener("click", () => {
+    const leg = state.legs[+btn.dataset.leg]; leg.mode = btn.dataset.mode;
+    if (leg.mode === "box") { leg.picks = [...leg.bankers, ...leg.picks]; leg.bankers = []; }
+    else if (!leg.bankers.length && leg.picks.length) leg.bankers = [leg.picks.shift()];
+    renderAll();
+  }));
+}
+
+function renderJackpot() {
+  const J = Math.max(0, +document.getElementById("inJackpot").value || 0);
+  const T = Math.max(1, +document.getElementById("inPool").value || 1);
+  const ev = 0.75 + J / T;
+  document.getElementById("outEv").textContent = "$" + ev.toFixed(3);
+  document.getElementById("outEv").style.color = ev >= 1 ? "var(--success)" : ev >= 0.9 ? "var(--warning)" : "var(--error)";
+  document.getElementById("outBreak").textContent = fmt(T * 0.25);
+  const v = document.getElementById("outVerdict");
+  if (ev >= 1.05) { v.textContent = "✅ 正期望值，值博"; v.style.color = "var(--success)"; }
+  else if (ev >= 1) { v.textContent = "🟡 接近打和"; v.style.color = "var(--warning)"; }
+  else if (ev >= 0.9) { v.textContent = "⚠️ 有多寶但仍蝕水"; v.style.color = "var(--warning)"; }
+  else { v.textContent = "❌ 冇累積，唔值博"; v.style.color = "var(--error)"; }
+  const bar = document.getElementById("evBar");
+  bar.style.width = Math.min(100, ev / 1.5 * 100) + "%";
+  bar.style.background = ev >= 1 ? "var(--success)" : "var(--warning)";
+  return { J, T, ev };
+}
+
+function renderTicket() {
+  const unit = +document.getElementById("inUnit").value;
+  const counts = state.legs.map(l => legSets(l).length);
+  const combos = counts[0] * counts[1] * counts[2];
+  const stake = combos * unit;
+  document.getElementById("outCombos").textContent = combos.toLocaleString("en-US");
+  document.getElementById("outStake").textContent = fmt(stake);
+  const rule = document.getElementById("outRule");
+  if (!combos) { rule.textContent = "每關最少要揀齊 3 匹"; rule.style.color = "var(--muted-foreground)"; }
+  else if (unit === 10) { rule.textContent = "標準注 OK"; rule.style.color = "var(--success)"; }
+  else if (stake >= 100) { rule.textContent = "靈活玩 OK（總額 ≥ $100）"; rule.style.color = "var(--primary)"; }
+  else { rule.textContent = "靈活玩需總額 ≥ $100"; rule.style.color = "var(--error)"; }
+
+  const ps = state.legs.map(legHitProb);
+  const pHit = ps[0] * ps[1] * ps[2];
+  const pCons = ps[0] * ps[1];
+  document.getElementById("outPHit").textContent = combos ? (pHit * 100).toFixed(2) + "%" : "—";
+  document.getElementById("outPHitOdds").textContent = combos && pHit > 0 ? `約每 ${Math.round(1 / pHit).toLocaleString("en-US")} 期中 1 次` : "";
+  document.getElementById("outPCons").textContent = combos ? (pCons * 100).toFixed(2) + "%" : "—";
+  // Break-even average dividend per $10: stake / pHit / (unit/10)
+  document.getElementById("outNeedDiv").textContent = combos && pHit > 0 ? fmt(stake / pHit / (unit / 10)) : "—";
+
+  document.getElementById("legBreakdown").innerHTML = state.legs.map((l, i) => {
+    const r = raceById(l.raceId);
+    const sel = l.mode === "banker" ? `${l.bankers.join(",")}膽拖${l.picks.join(",")}` : l.picks.join(",");
+    return `第 ${i + 1} 關 ${r.label}：${sel || "未揀"} → ${counts[i]} 組，中機率 ${(ps[i] * 100).toFixed(1)}%`;
+  }).join("<br>");
+}
+
+function renderAll() { renderLegs(); renderJackpot(); renderTicket(); }
+
+function preset(kind) {
+  state.legs.forEach(l => {
+    const top = raceById(l.raceId).horses.map(h => h.no);
+    if (kind === "top4") { l.mode = "box"; l.bankers = []; l.picks = top.slice(0, 4); }
+    if (kind === "top5") { l.mode = "box"; l.bankers = []; l.picks = top.slice(0, 5); }
+    if (kind === "bank") { l.mode = "banker"; l.bankers = [top[0]]; l.picks = top.slice(1, 5); }
+    if (kind === "clear") { l.bankers = []; l.picks = []; }
+  });
+  renderAll();
+}
+document.getElementById("btnTop4").onclick = () => preset("top4");
+document.getElementById("btnTop5").onclick = () => preset("top5");
+document.getElementById("btnBank").onclick = () => preset("bank");
+document.getElementById("btnClear").onclick = () => preset("clear");
+document.getElementById("inJackpot").oninput = renderAll;
+document.getElementById("inPool").oninput = renderAll;
+document.getElementById("inUnit").onchange = renderAll;
+document.querySelectorAll(".jpPreset").forEach(b => b.onclick = () => { document.getElementById("inJackpot").value = b.dataset.v; renderAll(); });
+
+preset("top4");
+</script>
+
+
+
+
+
+<!--THEMEBTN-START--><button id="themeToggleBtn" type="button"></button>
+<script>(function(){var b=document.getElementById("themeToggleBtn"),h=document.documentElement;
+function cur(){return h.classList.contains("theme-light")?"light":"dark";}
+function paint(){b.textContent=cur()==="dark"?"☀️ 淺色":"🌙 深色";}
+b.addEventListener("click",function(){var n=cur()==="dark"?"light":"dark";h.classList.remove("theme-dark","theme-light");h.classList.add("theme-"+n);localStorage.setItem("hkjc_theme",n);paint();});
+paint();})();</script><!--THEMEBTN-END-->
+</body>
+</html>

@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HKJC 模擬落注街機終端 · 實戰回報系統</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* =====================================================================
+       PXLKIT-INSPIRED 8-BIT PIXEL-ART SURFACE SYSTEM (Zero External Deps)
+       ===================================================================== */
+    body {
+      background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--foreground) 5%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--foreground) 5%, transparent) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .px-icon {
+      width: 16px;
+      height: 16px;
+      display: inline-block;
+      vertical-align: middle;
+      shape-rendering: crispEdges;
+      flex-shrink: 0;
+    }
+    .px-icon-lg {
+      width: 24px;
+      height: 24px;
+    }
+
+    /* Pixel Panel (hard 4px offset shadow, zero blur, crisp 3px border) */
+    .px-panel {
+      background-color: var(--card);
+      border: 3px solid var(--border);
+      border-radius: 2px;
+      box-shadow:
+        inset 2px 2px 0 color-mix(in srgb, var(--foreground) 10%, transparent),
+        inset -2px -2px 0 rgba(0, 0, 0, 0.25),
+        5px 5px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .px-well {
+      background-color: var(--content);
+      border: 2px solid var(--border);
+      border-radius: 0;
+      box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.22);
+    }
+
+    .px-stat {
+      background-color: var(--content);
+      border: 2px solid var(--border);
+      border-radius: 0;
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        inset 2px 2px 0 color-mix(in srgb, var(--foreground) 8%, transparent),
+        3px 3px 0 rgba(0, 0, 0, 0.35);
+    }
+    .px-stat::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; right: 0;
+      height: 4px;
+      background: var(--stat-accent, var(--primary));
+    }
+
+    .px-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 2px solid var(--border);
+      border-radius: 0;
+      padding: 2px 8px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    /* Tactile 8-bit Pixel Push Buttons */
+    .btn-3d {
+      border-radius: 0 !important;
+      border: 2px solid var(--border);
+      transition: transform 45ms steps(2), box-shadow 45ms steps(2), filter 90ms ease;
+      box-shadow:
+        inset 2px 2px 0 color-mix(in srgb, var(--foreground) 14%, transparent),
+        inset -2px -2px 0 rgba(0, 0, 0, 0.28),
+        3px 3px 0 rgba(0, 0, 0, 0.45);
+    }
+    .btn-3d:hover:not(:disabled) {
+      filter: brightness(1.09);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow:
+        inset 2px 2px 0 rgba(0, 0, 0, 0.28),
+        0 0 0 rgba(0, 0, 0, 0);
+    }
+
+    .btn-3d-primary {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: color-mix(in srgb, var(--primary) 55%, #000000);
+      box-shadow:
+        inset 2px 2px 0 rgba(255, 255, 255, 0.35),
+        inset -2px -2px 0 rgba(0, 0, 0, 0.35),
+        4px 4px 0 rgba(0, 0, 0, 0.65);
+    }
+    .btn-3d-primary:active:not(:disabled) {
+      transform: translate(4px, 4px);
+      box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.35), 0 0 0 rgba(0, 0, 0, 0);
+    }
+
+    .btn-3d-success {
+      background-color: var(--success);
+      color: #052e16;
+      border-color: color-mix(in srgb, var(--success) 50%, #000000);
+      box-shadow:
+        inset 2px 2px 0 rgba(255, 255, 255, 0.4),
+        inset -2px -2px 0 rgba(0, 0, 0, 0.35),
+        4px 4px 0 rgba(0, 0, 0, 0.65);
+    }
+    .btn-3d-success:active:not(:disabled) {
+      transform: translate(4px, 4px);
+      box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.35), 0 0 0 rgba(0, 0, 0, 0);
+    }
+
+    /* Pixel Horse Card Tiles */
+    .horse-tile {
+      border-radius: 0 !important;
+      border: 2px solid var(--border);
+      transition: transform 55ms steps(2), border-color 90ms ease, background-color 90ms ease, box-shadow 55ms steps(2);
+      box-shadow:
+        inset 2px 2px 0 color-mix(in srgb, var(--foreground) 8%, transparent),
+        3px 3px 0 rgba(0, 0, 0, 0.42);
+    }
+    .horse-tile:hover {
+      border-color: var(--primary);
+      filter: brightness(1.06);
+    }
+    .horse-tile:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.42);
+    }
+    .horse-tile[data-pick="leg"] {
+      border-color: var(--primary);
+      background-color: color-mix(in srgb, var(--primary) 18%, var(--card));
+      box-shadow:
+        inset 2px 2px 0 color-mix(in srgb, var(--primary) 35%, transparent),
+        3px 3px 0 color-mix(in srgb, var(--primary) 55%, #000000);
+    }
+    .horse-tile[data-pick="banker"] {
+      border-color: var(--warning);
+      background-color: color-mix(in srgb, var(--warning) 20%, var(--card));
+      box-shadow:
+        inset 2px 2px 0 color-mix(in srgb, var(--warning) 40%, transparent),
+        3px 3px 0 color-mix(in srgb, var(--warning) 55%, #000000);
+    }
+
+    /* Segmented Active Pixel Buttons */
+    .seg-btn[aria-pressed="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: color-mix(in srgb, var(--primary) 55%, #000000);
+      font-weight: 800;
+      box-shadow:
+        inset 2px 2px 0 rgba(255, 255, 255, 0.3),
+        inset -2px -2px 0 rgba(0, 0, 0, 0.3),
+        3px 3px 0 rgba(0, 0, 0, 0.5);
+    }
+
+    /* Segmented Pixel Progress Bar */
+    .px-bar {
+      height: 8px;
+      background: var(--content);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .px-bar-fill {
+      height: 100%;
+      background-image: repeating-linear-gradient(
+        to right,
+        currentColor 0px,
+        currentColor 6px,
+        transparent 6px,
+        transparent 8px
+      );
+    }
+
+    /* Pixel Ticket Screen */
+    .px-crt {
+      background-color: var(--content);
+      border: 3px solid var(--border);
+      box-shadow:
+        inset 0 0 0 2px rgba(0, 0, 0, 0.25),
+        3px 3px 0 rgba(0, 0, 0, 0.45);
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        color-mix(in srgb, var(--foreground) 3%, transparent) 3px,
+        color-mix(in srgb, var(--foreground) 3%, transparent) 4px
+      );
+    }
+
+    /* Rolling Number Pop Animation */
+    @keyframes numPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+    .num-pop { animation: numPop 240ms steps(4); }
+
+    /* Floating Pixel Loot / Damage Number Popup */
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, 8px) scale(0.85); }
+      15% { opacity: 1; transform: translate(-50%, -8px) scale(1.15); }
+      100% { opacity: 0; transform: translate(-50%, -74px) scale(1); }
+    }
+    .float-popup {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      font-weight: 900;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.04em;
+      animation: floatUp 1.2s steps(14) forwards;
+      text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
+    }
+
+    /* Screen Hit Shake */
+    @keyframes winShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-5px, 2px); }
+      40% { transform: translate(5px, -2px); }
+      60% { transform: translate(-3px, 1px); }
+      80% { transform: translate(3px, -1px); }
+    }
+    .win-shake { animation: winShake 280ms steps(5); }
+
+    /* Blinking arcade indicator dot */
+    @keyframes pxBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.35; }
+    }
+    .px-blink { animation: pxBlink 1.1s steps(1) infinite; }
+
+    /* Crisp Table */
+    .px-table th {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.03em;
+    }
+  </style>
+
+
+
+<!--THEME-START--><style id="standalone-theme">
+:root, html.theme-dark {
+  color-scheme: dark;
+  --background:#0b1120; --foreground:#e5e7eb; --card:#111827; --content:#1f2937;
+  --border:#334155; --muted-foreground:#94a3b8; --primary:#38bdf8; --primary-foreground:#0b1120;
+  --secondary:#a78bfa; --secondary-foreground:#0b1120; --accent:#f472b6;
+  --success:#22c55e; --warning:#f59e0b; --error:#ef4444;
+  --chart-1:#38bdf8; --chart-2:#22c55e; --chart-3:#f59e0b; --chart-4:#a78bfa; --chart-5:#f472b6; --chart-6:#2dd4bf;
+}
+html.theme-light {
+  color-scheme: light;
+  --background:#f8fafc; --foreground:#0f172a; --card:#ffffff; --content:#f1f5f9;
+  --border:#cbd5e1; --muted-foreground:#475569; --primary:#0284c7; --primary-foreground:#ffffff;
+  --secondary:#7c3aed; --secondary-foreground:#ffffff; --accent:#db2777;
+  --success:#16a34a; --warning:#d97706; --error:#dc2626;
+  --chart-1:#0284c7; --chart-2:#16a34a; --chart-3:#d97706; --chart-4:#7c3aed; --chart-5:#db2777; --chart-6:#0d9488;
+}
+html, body { background-color: var(--background); color: var(--foreground); }
+#themeToggleBtn { position:fixed; right:14px; bottom:14px; z-index:99999; padding:8px 14px; border-radius:999px;
+  border:1px solid var(--border); background:var(--card); color:var(--foreground); font-size:14px; font-weight:700;
+  cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.35); }
+</style>
+<script>(function(){var t=localStorage.getItem("hkjc_theme")||"dark";document.documentElement.classList.add("theme-"+t);})();</script><!--THEME-END-->
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+  <!-- Fullscreen Canvas for 8-Bit Square Confetti / Sparks FX -->
+  <canvas id="fxCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-50"></canvas>
+
+  <div id="appShell" class="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- TOP PIXEL ARCADE TELEMETRY BAR -->
+    <header class="px-panel p-4 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="icoTitle" class="inline-flex"></span>
+            <h1 class="text-lg sm:text-xl font-black tracking-wide font-mono">HKJC 模擬落注街機終端</h1>
+            <span class="px-badge text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+              <span class="w-2 h-2 bg-[var(--success)] inline-block px-blink"></span>
+              8-BIT 像素版 · 零真錢模擬
+            </span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] mt-1.5">
+            點擊馬匹像素磚塊落虛擬飛，自訂注碼與初始本金；賽後輸入馬會官方頭4名與真實派彩，即時炸出盈虧與回報曲線！
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <label class="px-well flex items-center gap-1.5 px-2.5 py-1.5">
+            <span id="icoBankroll" class="inline-flex"></span>
+            <span class="text-[var(--muted-foreground)] font-bold">本金 $</span>
+            <input id="inpInitBankroll" type="number" min="50" max="1000000" step="50" value="1000"
+              class="w-20 font-mono font-black text-right bg-transparent text-[var(--foreground)] focus:outline-none" />
+          </label>
+          <button id="btnSoundToggle" class="btn-3d px-3 py-1.5 bg-[var(--content)] cursor-pointer font-bold inline-flex items-center gap-1.5">
+            音效：開
+          </button>
+          <button id="btnExportCsv" class="btn-3d px-3 py-1.5 bg-[var(--content)] cursor-pointer font-bold inline-flex items-center gap-1.5">
+            匯出帳本 CSV
+          </button>
+          <button id="btnResetAccount" class="btn-3d px-3 py-1.5 bg-[var(--content)] text-[var(--error)] cursor-pointer font-bold inline-flex items-center gap-1.5">
+            重設帳戶
+          </button>
+        </div>
+      </div>
+
+      <!-- BIG PIXEL ODOMETER SCOREBOARD (PixelStatCard style) -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 tabular-nums">
+        <div class="px-stat p-3" style="--stat-accent: var(--primary);">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] font-bold">
+            <span>可用餘額</span><span id="icoStatBal"></span>
+          </div>
+          <div id="kpiBalance" class="text-xl sm:text-2xl font-black font-mono tracking-tight text-[var(--primary)] mt-1">HK$1,000.0</div>
+        </div>
+        <div class="px-stat p-3" style="--stat-accent: var(--secondary);">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] font-bold">
+            <span>待結算注碼</span><span id="icoStatPend"></span>
+          </div>
+          <div id="kpiPending" class="text-xl sm:text-2xl font-black font-mono tracking-tight mt-1">HK$0.0</div>
+        </div>
+        <div class="px-stat p-3" style="--stat-accent: var(--success);">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] font-bold">
+            <span>真實結算盈虧</span><span id="icoStatPnl"></span>
+          </div>
+          <div id="kpiPnl" class="text-xl sm:text-2xl font-black font-mono tracking-tight mt-1">+HK$0.0</div>
+        </div>
+        <div class="px-stat p-3" style="--stat-accent: var(--chart-3);">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] font-bold">
+            <span>總回報率 ROI</span><span id="icoStatRoi"></span>
+          </div>
+          <div id="kpiRoi" class="text-xl sm:text-2xl font-black font-mono tracking-tight mt-1">+0.0%</div>
+        </div>
+        <div class="col-span-2 lg:col-span-1 px-stat p-3 flex items-center justify-between lg:block" style="--stat-accent: var(--warning);">
+          <div>
+            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] font-bold">
+              <span>命中率 / 連中</span><span id="icoStatHit" class="hidden lg:inline-flex"></span>
+            </div>
+            <div id="kpiHit" class="text-xl sm:text-2xl font-black font-mono tracking-tight mt-1">0.0%</div>
+          </div>
+          <div id="kpiStreak" class="text-xs font-black font-mono text-[var(--warning)] mt-0.5">連中：0 飛</div>
+        </div>
+      </div>
+
+      <!-- RACE SELECTOR PIXEL STRIP (ALL 9 RACES) -->
+      <div class="pt-3 border-t-2 border-[var(--border)] space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-[var(--muted-foreground)] font-mono">[STAGE SELECT] 2026/12/29 跑馬地 A 夜賽 · ★ 高信心主力場</span>
+          <span id="raceMetaBanner" class="font-mono text-[var(--foreground)] font-bold px-badge bg-[var(--content)]"></span>
+        </div>
+        <div id="raceBar" class="flex flex-wrap gap-2"></div>
+      </div>
+    </header>
+
+    <!-- MAIN 2-COLUMN PIXEL WORKSPACE -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- LEFT (7 COLS): TACTILE PIXEL HORSE MATRIX -->
+      <section class="lg:col-span-7 px-panel p-4 space-y-4">
+        <!-- Pool Type Chunky Pixel Buttons -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-black text-[var(--muted-foreground)] font-mono">1. SELECT POOL（對應馬會抽水與靈活玩）</span>
+            <div id="modeSwitchWrap" class="flex items-center gap-1.5 text-xs">
+              <button class="seg-btn btn-3d px-2.5 py-1 bg-[var(--content)] cursor-pointer font-bold" data-selmode="box" aria-pressed="true">複式 / 單式</button>
+              <button class="seg-btn btn-3d px-2.5 py-1 bg-[var(--content)] cursor-pointer font-bold" data-selmode="banker" aria-pressed="false">膽拖模式 (★膽+✓腳)</button>
+            </div>
+          </div>
+          <div id="poolButtons" class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-xs">
+            <button class="seg-btn btn-3d py-2 px-2 bg-[var(--content)] cursor-pointer text-center" data-pool="WIN" aria-pressed="false">
+              <div class="font-bold">獨贏</div><div class="text-xs opacity-75 font-mono">17.5%</div>
+            </button>
+            <button class="seg-btn btn-3d py-2 px-2 bg-[var(--content)] cursor-pointer text-center" data-pool="PLA" aria-pressed="false">
+              <div class="font-bold">位置</div><div class="text-xs opacity-75 font-mono">17.5%</div>
+            </button>
+            <button class="seg-btn btn-3d py-2 px-2 bg-[var(--content)] cursor-pointer text-center" data-pool="QIN" aria-pressed="false">
+              <div class="font-bold">連贏</div><div class="text-xs opacity-75 font-mono">17.5%</div>
+            </button>
+            <button class="seg-btn btn-3d py-2 px-2 bg-[var(--content)] cursor-pointer text-center" data-pool="QP" aria-pressed="true">
+              <div class="font-bold">位置Q</div><div class="text-xs opacity-75 font-mono">17.5%</div>
+            </button>
+            <button class="seg-btn btn-3d py-2 px-2 bg-[var(--content)] cursor-pointer text-center" data-pool="F4" aria-pressed="false">
+              <div class="font-bold">四連環</div><div class="text-xs opacity-75 font-mono">25%</div>
+            </button>
+            <button class="seg-btn btn-3d py-2 px-2 bg-[var(--content)] cursor-pointer text-center" data-pool="QTT" aria-pressed="false">
+              <div class="font-bold">四重彩</div><div class="text-xs opacity-75 font-mono">25%</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Auto-Pick Helpers -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t-2 border-[var(--border)] text-xs">
+          <span class="font-black text-[var(--muted-foreground)] font-mono">2. PICK HORSES（無賠率頭4名機率）</span>
+          <div class="flex flex-wrap gap-1.5">
+            <button id="btnAutoBanker3" class="btn-3d px-2.5 py-1 bg-[var(--content)] cursor-pointer font-bold">
+              ★ 首選 1膽拖3腳
+            </button>
+            <button id="btnAutoTop6" class="btn-3d px-2.5 py-1 bg-[var(--content)] cursor-pointer font-bold">
+              模型前6複式
+            </button>
+            <button id="btnClearSel" class="btn-3d px-2.5 py-1 bg-[var(--content)] text-[var(--muted-foreground)] cursor-pointer font-bold">
+              清空
+            </button>
+          </div>
+        </div>
+
+        <!-- 12 Clickable Pixel Horse Tiles -->
+        <div id="horseGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+      </section>
+
+      <!-- RIGHT (5 COLS): PIXEL BETTING TERMINAL & REAL-RESULT SETTLEMENT -->
+      <section class="lg:col-span-5 px-panel p-4 space-y-4">
+        <!-- Switcher: Bet Terminal vs Post-Race Real Settlement -->
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <button id="tabBtnBet" class="seg-btn btn-3d py-2.5 bg-[var(--content)] cursor-pointer text-sm font-black inline-flex items-center justify-center gap-1.5" aria-pressed="true">
+            <span id="icoTabBet"></span>模擬落注終端
+          </button>
+          <button id="tabBtnSettle" class="seg-btn btn-3d py-2.5 bg-[var(--content)] cursor-pointer text-sm font-black inline-flex items-center justify-center gap-1.5" aria-pressed="false">
+            <span id="icoTabSettle"></span>真實賽果結算
+          </button>
+        </div>
+
+        <!-- CONSOLE A: BETTING TERMINAL -->
+        <div id="panelBet" class="space-y-4">
+          <!-- CRT Pixel Ticket Preview Screen -->
+          <div class="px-crt p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span id="slipPoolLabel" class="font-black text-[var(--primary)] font-mono">位置Q (膽拖)</span>
+              <span id="slipRuleBadge" class="px-badge bg-[var(--card)] font-mono">等待選馬</span>
+            </div>
+            <div id="slipHorsesReadout" class="text-base font-black font-mono tracking-wide min-h-[24px] break-all">
+              尚未選擇馬匹
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t-2 border-dashed border-[var(--border)] text-xs font-mono tabular-nums">
+              <div>
+                <div class="text-[var(--muted-foreground)] font-sans font-bold">總注數</div>
+                <div id="slipCombos" class="text-base font-black">0 注</div>
+              </div>
+              <div>
+                <div class="text-[var(--muted-foreground)] font-sans font-bold">每注金額</div>
+                <div id="slipPerUnit" class="text-base font-black">$0.00</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[var(--muted-foreground)] font-sans font-bold">估計命中</div>
+                <div id="slipHitEst" class="text-base font-black text-[var(--success)]">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tactile Pixel Stake Chips + Custom Input -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-black text-[var(--muted-foreground)] font-mono">3. INSERT STAKE (HK$)</span>
+              <button id="btnStakeClear" class="text-xs font-bold text-[var(--muted-foreground)] hover:underline cursor-pointer">重設金額</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="flex-1 flex items-center px-well px-3 py-2">
+                <span class="font-mono font-black text-[var(--warning)] mr-1.5">HK$</span>
+                <input id="inpStake" type="number" min="10" max="500000" step="10" value="30"
+                  class="w-full text-xl font-black font-mono tabular-nums bg-transparent text-[var(--foreground)] focus:outline-none" />
+              </div>
+              <button id="btnStakeExact10" class="btn-3d text-xs px-3 py-3 bg-[var(--content)] font-black cursor-pointer shrink-0 font-mono">
+                每注 $10
+              </button>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5 text-xs font-mono font-black">
+              <button class="chip-btn btn-3d py-2 bg-[var(--content)] cursor-pointer" data-add="10">+$10</button>
+              <button class="chip-btn btn-3d py-2 bg-[var(--content)] cursor-pointer" data-add="20">+$20</button>
+              <button class="chip-btn btn-3d py-2 bg-[var(--content)] cursor-pointer" data-add="50">+$50</button>
+              <button class="chip-btn btn-3d py-2 bg-[var(--content)] cursor-pointer" data-add="100">+$100</button>
+              <button class="chip-btn btn-3d py-2 bg-[var(--content)] cursor-pointer" data-add="500">+$500</button>
+            </div>
+          </div>
+
+          <!-- BIG PIXEL LOCK-IN BUTTON -->
+          <button id="btnLockBet" class="btn-3d btn-3d-primary w-full py-3.5 text-base font-black tracking-wider font-mono cursor-pointer">
+            鎖定落模擬飛 · LOCK IN (HK$30)
+          </button>
+          <div id="betFeedback" class="text-xs min-h-[18px] text-center font-bold font-mono"></div>
+
+          <!-- One-Click Smart Full-Day / Single-Race Combos -->
+          <div class="pt-3 border-t-2 border-[var(--border)] space-y-2 text-xs">
+            <div class="font-black text-[var(--muted-foreground)] font-mono">[QUICK COMBO] 一鍵套票直落</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button id="btnPresetDay100" class="btn-3d py-2 px-3 bg-[var(--content)] cursor-pointer text-left">
+                <div class="font-black">★ 全日主力雙場 ($100)</div>
+                <div class="text-[var(--muted-foreground)]">R2 $60 + R6 $40 低抽水</div>
+              </button>
+              <button id="btnPresetTri100" class="btn-3d py-2 px-3 bg-[var(--content)] cursor-pointer text-left">
+                <div class="font-black">本場均衡三角 ($100)</div>
+                <div class="text-[var(--muted-foreground)]">獨贏$40 + 連贏$30 + 位置Q$30</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONSOLE B: REAL POST-RACE SETTLEMENT -->
+        <div id="panelSettle" class="hidden space-y-4">
+          <div class="px-crt p-3 text-xs space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-black text-[var(--foreground)] font-mono">[PAYOUT] 官方賽果自動／手動結算</div>
+              <span id="officialResBadge" class="px-badge bg-[var(--card)] font-mono text-[var(--muted-foreground)]">已載入 0 場官方賽果</span>
+            </div>
+            <div id="settlePendingInfo" class="text-[var(--muted-foreground)]"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-1">
+              <button id="btnAutoSettleAll" class="btn-3d btn-3d-primary py-2 px-2 text-xs font-black font-mono cursor-pointer sm:col-span-2">
+                ⚡ 一鍵自動結算全部官方賽果
+              </button>
+              <button id="btnImportResJson" class="btn-3d py-2 px-2 bg-[var(--card)] text-xs font-bold cursor-pointer">
+                載入賽果 JSON
+              </button>
+              <input id="inpResJsonFile" type="file" accept=".json" class="hidden" />
+            </div>
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="text-[var(--muted-foreground)]">賽後雙擊 <code class="font-mono text-[var(--foreground)]">抓取真實賽果.bat</code> 即可自動寫入免手填</span>
+              <button id="btnFillOfficialRace" class="text-[var(--primary)] font-bold hover:underline cursor-pointer shrink-0">
+                代入本場官方賽果
+              </button>
+            </div>
+          </div>
+
+          <!-- Top-4 Official Result Inputs -->
+          <div class="grid grid-cols-4 gap-2 text-xs">
+            <label class="px-well p-2 text-center space-y-1">
+              <div class="font-black font-mono text-[var(--warning)]">1ST 冠</div>
+              <input id="res1" type="number" min="1" max="14" placeholder="馬號"
+                class="w-full text-center text-lg font-black font-mono bg-transparent focus:outline-none" />
+            </label>
+            <label class="px-well p-2 text-center space-y-1">
+              <div class="font-black font-mono text-[var(--primary)]">2ND 亞</div>
+              <input id="res2" type="number" min="1" max="14" placeholder="馬號"
+                class="w-full text-center text-lg font-black font-mono bg-transparent focus:outline-none" />
+            </label>
+            <label class="px-well p-2 text-center space-y-1">
+              <div class="font-black font-mono text-[var(--chart-3)]">3RD 季</div>
+              <input id="res3" type="number" min="1" max="14" placeholder="馬號"
+                class="w-full text-center text-lg font-black font-mono bg-transparent focus:outline-none" />
+            </label>
+            <label class="px-well p-2 text-center space-y-1">
+              <div class="font-black font-mono text-[var(--muted-foreground)]">4TH 殿</div>
+              <input id="res4" type="number" min="1" max="14" placeholder="馬號"
+                class="w-full text-center text-lg font-black font-mono bg-transparent focus:outline-none" />
+            </label>
+          </div>
+
+          <!-- Official HKJC Per-$10 Dividend Inputs -->
+          <div class="space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-[var(--muted-foreground)]">每 HK$10 官方派彩（HK$）</span>
+              <button id="btnDemoSettleFill" class="px-badge bg-[var(--content)] text-[var(--primary)] hover:brightness-110 cursor-pointer">
+                試玩：代入參考派彩
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 font-mono">
+              <label class="flex items-center justify-between px-well px-2.5 py-2">
+                <span class="font-sans font-bold text-[var(--muted-foreground)]">獨贏</span>
+                <input id="dWin" type="number" step="0.5" placeholder="38.5" class="w-20 text-right font-black bg-transparent focus:outline-none" />
+              </label>
+              <label class="flex items-center justify-between px-well px-2.5 py-2">
+                <span class="font-sans font-bold text-[var(--muted-foreground)]">連贏</span>
+                <input id="dQin" type="number" step="0.5" placeholder="115" class="w-20 text-right font-black bg-transparent focus:outline-none" />
+              </label>
+              <label class="flex items-center justify-between px-well px-2.5 py-2">
+                <span class="font-sans font-bold text-[var(--muted-foreground)]">冠位置</span>
+                <input id="dP1" type="number" step="0.5" placeholder="15.5" class="w-20 text-right font-black bg-transparent focus:outline-none" />
+              </label>
+              <label class="flex items-center justify-between px-well px-2.5 py-2">
+                <span class="font-sans font-bold text-[var(--muted-foreground)]">亞位置</span>
+                <input id="dP2" type="number" step="0.5" placeholder="19.5" class="w-20 text-right font-black bg-transparent focus:outline-none" />
+              </label>
+              <label class="flex items-center justify-between px-well px-2.5 py-2">
+                <span class="font-sans font-bold text-[var(--muted-foreground)]">季位置</span>
+                <input id="dP3" type="number" step="0.5" placeholder="24.0" class="w-20 text-right font-black bg-transparent focus:outline-none" />
+              </label>
+              <label class="flex items-center justify-between px-well px-2.5 py-2">
+                <span class="font-sans font-bold text-[var(--muted-foreground)]">位置Q(1-2)</span>
+                <input id="dQP12" type="number" step="0.5" placeholder="38" class="w-20 text-right font-black bg-transparent focus:outline-none" />
+              </label>
+              <label class="flex items-center justify-between px-well px-2.5 py-2">
+                <span class="font-sans font-bold text-[var(--muted-foreground)]">位置Q(1-3)</span>
+                <input id="dQP13" type="number" step="0.5" placeholder="52" class="w-20 text-right font-black bg-transparent focus:outline-none" />
+              </label>
+              <label class="flex items-center justify-between px-well px-2.5 py-2">
+                <span class="font-sans font-bold text-[var(--muted-foreground)]">位置Q(2-3)</span>
+                <input id="dQP23" type="number" step="0.5" placeholder="68" class="w-20 text-right font-black bg-transparent focus:outline-none" />
+              </label>
+              <label class="flex items-center justify-between px-well px-2.5 py-2">
+                <span class="font-sans font-bold text-[var(--muted-foreground)]">四連環</span>
+                <input id="dF4" type="number" step="1" placeholder="480" class="w-20 text-right font-black bg-transparent focus:outline-none" />
+              </label>
+              <label class="flex items-center justify-between px-well px-2.5 py-2">
+                <span class="font-sans font-bold text-[var(--muted-foreground)]">四重彩</span>
+                <input id="dQtt" type="number" step="10" placeholder="6800" class="w-20 text-right font-black bg-transparent focus:outline-none" />
+              </label>
+            </div>
+          </div>
+
+          <button id="btnExecuteSettle" class="btn-3d btn-3d-success w-full py-3.5 text-base font-black tracking-wider font-mono cursor-pointer">
+            結算本場真實賽果 · PAYOUT!
+          </button>
+          <div id="settleFeedback" class="text-xs min-h-[20px] text-center font-black font-mono"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM: EQUITY CURVE & LIVE BETTING LEDGER -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Equity Curve -->
+      <div class="lg:col-span-5 px-panel p-4 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <h3 class="text-sm font-black font-mono inline-flex items-center gap-1.5"><span id="icoChart"></span>模擬資金走勢曲線</h3>
+          <span id="curveMeta" class="font-mono text-[var(--muted-foreground)] tabular-nums font-bold"></span>
+        </div>
+        <div id="equitySvgWrap" class="w-full overflow-x-auto px-crt p-2"></div>
+      </div>
+
+      <!-- Complete Bet Ledger -->
+      <div class="lg:col-span-7 px-panel overflow-hidden">
+        <div class="px-4 py-3 border-b-2 border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-black font-mono inline-flex items-center gap-1.5"><span id="icoLedger"></span>模擬落注與真實賽果帳本</h3>
+          <div class="flex items-center gap-1.5 text-xs">
+            <button class="filter-btn seg-btn btn-3d px-2.5 py-1 bg-[var(--content)] cursor-pointer font-bold" data-filter="all" aria-pressed="true">全部</button>
+            <button class="filter-btn seg-btn btn-3d px-2.5 py-1 bg-[var(--content)] cursor-pointer font-bold" data-filter="pending" aria-pressed="false">待結算</button>
+            <button class="filter-btn seg-btn btn-3d px-2.5 py-1 bg-[var(--content)] cursor-pointer font-bold" data-filter="settled" aria-pressed="false">已結算</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto max-h-80 overflow-y-auto">
+          <table class="px-table w-full text-xs text-left border-collapse tabular-nums">
+            <thead class="sticky top-0 bg-[var(--content)] border-b-2 border-[var(--border)] text-[var(--muted-foreground)]">
+              <tr>
+                <th class="py-2.5 px-3">場次 / 時間</th>
+                <th class="py-2.5 px-2">彩池與組合</th>
+                <th class="py-2.5 px-2 text-right">本金</th>
+                <th class="py-2.5 px-2 text-center">賽果</th>
+                <th class="py-2.5 px-2 text-center">狀態</th>
+                <th class="py-2.5 px-2 text-right">派彩</th>
+                <th class="py-2.5 px-3 text-right">盈虧 / 退飛</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody" class="divide-y-2 divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-xs text-[var(--muted-foreground)] text-center pb-4 font-mono">
+      8-BIT PIXEL EDITION · 純虛擬資金模擬落注工具 · 與分析器共用本地帳本紀錄（零真錢風險）
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. REAL 2026-12-23 HAPPY VALLEY 9-RACE DATASET & ZERO-ODDS MODEL SCORES
+    // =========================================================================
+    const SILK_COLORS = [
+      "#e11d48","#2563eb","#16a34a","#f59e0b","#ec4899","#06b6d4",
+      "#f97316","#84cc16","#eab308","#ef4444","#14b8a6","#64748b"
+    ];
+
+    const POOL_META = {
+      WIN: { label:"獨贏", takeout:0.175, minNums:1, flexi:false },
+      PLA: { label:"位置", takeout:0.175, minNums:1, flexi:false },
+      QIN: { label:"連贏", takeout:0.175, minNums:2, flexi:false },
+      QP:  { label:"位置Q", takeout:0.175, minNums:2, flexi:false },
+      F4:  { label:"四連環", takeout:0.25, minNums:4, flexi:true },
+      QTT: { label:"四重彩", takeout:0.25, minNums:4, flexi:true }
+    };
+
+    // Pre-computed exact zero-odds probabilities (NE 18km/h HV C+3 Good) for instant snappy game response
+    const RACES = [{"id": "HV_R1", "no": 1, "label": "R1 1650m", "title": "第1場 調景嶺讓賽 (1650m 五班)", "conf": 73.2, "star": false, "horses": [{"no": 8, "name": "銳一", "jockey": "杜苑欣", "draw": 9, "wt": 126, "style": "居中", "top4": 92.7, "win": 41.0, "pla": 84.3}, {"no": 7, "name": "獎星", "jockey": "潘明輝", "draw": 2, "wt": 128, "style": "前置", "top4": 61.8, "win": 14.8, "pla": 47.8}, {"no": 5, "name": "星光快驅", "jockey": "奧爾民", "draw": 3, "wt": 133, "style": "後上", "top4": 40.1, "win": 8.0, "pla": 27.6}, {"no": 1, "name": "開心五月", "jockey": "袁幸堯", "draw": 8, "wt": 135, "style": "前置", "top4": 37.8, "win": 6.9, "pla": 26.2}, {"no": 2, "name": "無極勇將", "jockey": "麥文堅", "draw": 4, "wt": 133, "style": "後上", "top4": 37.1, "win": 7.0, "pla": 26.3}, {"no": 6, "name": "安定神駒", "jockey": "黎應揚", "draw": 5, "wt": 130, "style": "後上", "top4": 33.4, "win": 6.1, "pla": 23.1}, {"no": 4, "name": "勝利君子", "jockey": "何澤堯", "draw": 1, "wt": 133, "style": "居中", "top4": 32.8, "win": 5.6, "pla": 22.9}, {"no": 3, "name": "健康小馬", "jockey": "艾道拿", "draw": 11, "wt": 133, "style": "後上", "top4": 25.5, "win": 4.4, "pla": 17.3}, {"no": 10, "name": "駟跑得", "jockey": "金誠剛", "draw": 6, "wt": 121, "style": "居中", "top4": 16.7, "win": 2.7, "pla": 10.9}, {"no": 9, "name": "幸運福星", "jockey": "梁家俊", "draw": 10, "wt": 124, "style": "前置", "top4": 10.7, "win": 1.8, "pla": 6.4}, {"no": 11, "name": "揚威四海", "jockey": "楊明綸", "draw": 7, "wt": 118, "style": "居中", "top4": 6.8, "win": 0.9, "pla": 4.1}, {"no": 12, "name": "至高心得", "jockey": "蔡明紹", "draw": 12, "wt": 115, "style": "居中", "top4": 4.7, "win": 0.9, "pla": 3.2}]}, {"id": "HV_R2", "no": 2, "label": "R2 1200m", "title": "第2場 上環讓賽 (1200m 五班)", "conf": 95.0, "star": true, "horses": [{"no": 1, "name": "焦點", "jockey": "潘頓", "draw": 6, "wt": 135, "style": "後上", "top4": 99.1, "win": 65.3, "pla": 96.3}, {"no": 9, "name": "果然僥倖", "jockey": "紀仁安", "draw": 9, "wt": 123, "style": "前置", "top4": 60.5, "win": 8.6, "pla": 44.0}, {"no": 3, "name": "有盈勇士", "jockey": "麥文堅", "draw": 2, "wt": 133, "style": "居中", "top4": 41.0, "win": 4.7, "pla": 28.4}, {"no": 8, "name": "雙子美麗", "jockey": "艾兆禮", "draw": 8, "wt": 124, "style": "領放", "top4": 34.3, "win": 4.1, "pla": 23.6}, {"no": 6, "name": "順成之星", "jockey": "奧爾民", "draw": 4, "wt": 126, "style": "後上", "top4": 31.8, "win": 3.7, "pla": 21.2}, {"no": 7, "name": "旭能精英", "jockey": "梁家俊", "draw": 5, "wt": 125, "style": "居中", "top4": 24.8, "win": 2.5, "pla": 15.9}, {"no": 4, "name": "豪邁先登", "jockey": "金誠剛", "draw": 12, "wt": 132, "style": "後上", "top4": 20.6, "win": 2.0, "pla": 13.2}, {"no": 10, "name": "歷險大將", "jockey": "巴度", "draw": 7, "wt": 122, "style": "居中", "top4": 20.4, "win": 1.9, "pla": 12.9}, {"no": 5, "name": "添喜運", "jockey": "潘明輝", "draw": 11, "wt": 131, "style": "領放", "top4": 20.1, "win": 2.2, "pla": 12.9}, {"no": 11, "name": "迅意", "jockey": "蔡明紹", "draw": 3, "wt": 118, "style": "後上", "top4": 19.7, "win": 2.1, "pla": 12.9}, {"no": 2, "name": "銳高", "jockey": "杜苑欣", "draw": 1, "wt": 134, "style": "前置", "top4": 18.7, "win": 2.0, "pla": 12.6}, {"no": 12, "name": "怡昌奇兵", "jockey": "田泰安", "draw": 10, "wt": 118, "style": "後上", "top4": 9.0, "win": 0.9, "pla": 6.1}]}, {"id": "HV_R3", "no": 3, "label": "R3 1200m", "title": "第3場 寶琳讓賽 (1200m 四班)", "conf": 73.8, "star": false, "horses": [{"no": 8, "name": "領航多福", "jockey": "艾道拿", "draw": 11, "wt": 121, "style": "居中", "top4": 82.5, "win": 29.6, "pla": 71.2}, {"no": 12, "name": "團結戰靈", "jockey": "田泰安", "draw": 5, "wt": 116, "style": "居中", "top4": 56.5, "win": 13.9, "pla": 42.5}, {"no": 9, "name": "昇龍戰駒", "jockey": "何澤堯", "draw": 2, "wt": 121, "style": "後上", "top4": 51.3, "win": 12.4, "pla": 38.1}, {"no": 3, "name": "沙井之友", "jockey": "麥文堅", "draw": 7, "wt": 129, "style": "前置", "top4": 45.6, "win": 9.8, "pla": 33.5}, {"no": 1, "name": "騰龍四海", "jockey": "袁幸堯", "draw": 10, "wt": 130, "style": "前置", "top4": 37.1, "win": 7.8, "pla": 26.9}, {"no": 6, "name": "比特星", "jockey": "黎應揚", "draw": 8, "wt": 126, "style": "前置", "top4": 34.0, "win": 7.4, "pla": 23.6}, {"no": 7, "name": "老鼠斑", "jockey": "黃智弘", "draw": 9, "wt": 125, "style": "前置", "top4": 33.1, "win": 7.8, "pla": 23.0}, {"no": 5, "name": "極速鵰神", "jockey": "金誠剛", "draw": 1, "wt": 127, "style": "領放", "top4": 28.8, "win": 5.8, "pla": 20.3}, {"no": 11, "name": "棉棉日上", "jockey": "潘明輝", "draw": 12, "wt": 118, "style": "居中", "top4": 13.0, "win": 2.5, "pla": 8.8}, {"no": 10, "name": "永福", "jockey": "杜苑欣", "draw": 4, "wt": 120, "style": "前置", "top4": 8.9, "win": 1.3, "pla": 5.9}, {"no": 2, "name": "通情達理", "jockey": "黃寶妮", "draw": 6, "wt": 130, "style": "居中", "top4": 5.2, "win": 0.9, "pla": 3.4}, {"no": 4, "name": "埗埼豐", "jockey": "巫顯東", "draw": 3, "wt": 127, "style": "後上", "top4": 4.0, "win": 0.7, "pla": 3.0}]}, {"id": "HV_R4", "no": 4, "label": "R4 1650m", "title": "第4場 筲箕灣讓賽 (1650m 四班)", "conf": 88.0, "star": false, "horses": [{"no": 8, "name": "金駒永騰", "jockey": "巴度", "draw": 7, "wt": 126, "style": "領放", "top4": 81.0, "win": 26.2, "pla": 67.0}, {"no": 4, "name": "勤德天下", "jockey": "麥文堅", "draw": 12, "wt": 132, "style": "後上", "top4": 76.8, "win": 22.4, "pla": 61.8}, {"no": 9, "name": "同心", "jockey": "何澤堯", "draw": 6, "wt": 125, "style": "居中", "top4": 72.7, "win": 18.4, "pla": 55.5}, {"no": 6, "name": "知道穩勝", "jockey": "潘頓", "draw": 3, "wt": 133, "style": "居中", "top4": 51.7, "win": 10.6, "pla": 36.4}, {"no": 1, "name": "龍虎精神", "jockey": "艾兆禮", "draw": 9, "wt": 135, "style": "居中", "top4": 36.6, "win": 7.2, "pla": 25.2}, {"no": 10, "name": "東方寶寶", "jockey": "袁幸堯", "draw": 8, "wt": 119, "style": "前置", "top4": 29.5, "win": 5.5, "pla": 20.0}, {"no": 5, "name": "鵲橋飛昇", "jockey": "奧爾民", "draw": 1, "wt": 130, "style": "後上", "top4": 15.7, "win": 3.1, "pla": 10.6}, {"no": 3, "name": "有財有勢", "jockey": "黎應揚", "draw": 5, "wt": 133, "style": "後上", "top4": 13.8, "win": 2.4, "pla": 8.9}, {"no": 11, "name": "辣得爽利", "jockey": "潘明輝", "draw": 10, "wt": 118, "style": "居中", "top4": 9.8, "win": 2.0, "pla": 6.7}, {"no": 12, "name": "精彩勇將", "jockey": "杜苑欣", "draw": 11, "wt": 117, "style": "後上", "top4": 5.6, "win": 0.9, "pla": 3.5}, {"no": 2, "name": "勝本善", "jockey": "金誠剛", "draw": 4, "wt": 134, "style": "後上", "top4": 5.0, "win": 0.8, "pla": 3.3}, {"no": 7, "name": "順天從人", "jockey": "楊明綸", "draw": 2, "wt": 127, "style": "後上", "top4": 1.9, "win": 0.1, "pla": 1.1}]}, {"id": "HV_R5", "no": 5, "label": "R5 1000m", "title": "第5場 北角讓賽 (1000m 四班)", "conf": 88.8, "star": false, "horses": [{"no": 2, "name": "鄉村威龍", "jockey": "艾兆禮", "draw": 4, "wt": 133, "style": "領放", "top4": 89.0, "win": 34.3, "pla": 77.6}, {"no": 5, "name": "飛來閃耀", "jockey": "潘頓", "draw": 9, "wt": 129, "style": "居中", "top4": 81.8, "win": 24.7, "pla": 68.6}, {"no": 1, "name": "星球勇士", "jockey": "艾道拿", "draw": 8, "wt": 135, "style": "領放", "top4": 51.2, "win": 10.5, "pla": 35.7}, {"no": 11, "name": "馬運高", "jockey": "杜苑欣", "draw": 3, "wt": 118, "style": "領放", "top4": 43.6, "win": 7.7, "pla": 29.7}, {"no": 3, "name": "超強六十", "jockey": "麥文堅", "draw": 10, "wt": 130, "style": "居中", "top4": 38.8, "win": 6.5, "pla": 25.7}, {"no": 8, "name": "路路勁", "jockey": "紀仁安", "draw": 7, "wt": 125, "style": "前置", "top4": 38.5, "win": 7.3, "pla": 26.1}, {"no": 6, "name": "凝聚美麗", "jockey": "巴度", "draw": 1, "wt": 126, "style": "前置", "top4": 22.5, "win": 3.6, "pla": 14.4}, {"no": 7, "name": "友駿同心", "jockey": "奧爾民", "draw": 6, "wt": 125, "style": "居中", "top4": 15.2, "win": 2.2, "pla": 9.6}, {"no": 12, "name": "巨靈神", "jockey": "楊明綸", "draw": 11, "wt": 117, "style": "領放", "top4": 8.0, "win": 1.2, "pla": 5.5}, {"no": 9, "name": "贏得自在", "jockey": "田泰安", "draw": 12, "wt": 124, "style": "居中", "top4": 4.4, "win": 0.8, "pla": 2.7}, {"no": 4, "name": "定風波", "jockey": "黃智弘", "draw": 5, "wt": 129, "style": "領放", "top4": 4.2, "win": 0.9, "pla": 2.7}, {"no": 10, "name": "發財金鞍", "jockey": "蔡明紹", "draw": 2, "wt": 123, "style": "前置", "top4": 2.8, "win": 0.3, "pla": 1.9}]}, {"id": "HV_R6", "no": 6, "label": "R6 1200m", "title": "第6場 寶琳讓賽 (1200m 四班)", "conf": 95.0, "star": true, "horses": [{"no": 2, "name": "靖哥哥", "jockey": "袁幸堯", "draw": 1, "wt": 132, "style": "前置", "top4": 94.1, "win": 39.8, "pla": 85.4}, {"no": 8, "name": "領袖勁力", "jockey": "巴度", "draw": 2, "wt": 129, "style": "前置", "top4": 84.0, "win": 25.4, "pla": 70.6}, {"no": 3, "name": "環球英雄", "jockey": "麥文堅", "draw": 9, "wt": 132, "style": "前置", "top4": 60.6, "win": 10.8, "pla": 43.5}, {"no": 6, "name": "鴻圖新星", "jockey": "艾道拿", "draw": 5, "wt": 130, "style": "居中", "top4": 28.3, "win": 4.2, "pla": 17.6}, {"no": 5, "name": "智勝一籌", "jockey": "潘明輝", "draw": 3, "wt": 131, "style": "領放", "top4": 28.3, "win": 4.5, "pla": 17.8}, {"no": 11, "name": "歷勝", "jockey": "何澤堯", "draw": 12, "wt": 119, "style": "居中", "top4": 25.5, "win": 4.0, "pla": 15.8}, {"no": 1, "name": "蓮冠皇", "jockey": "黎應揚", "draw": 7, "wt": 135, "style": "居中", "top4": 23.0, "win": 3.3, "pla": 14.8}, {"no": 12, "name": "勝多多", "jockey": "艾兆禮", "draw": 6, "wt": 118, "style": "居中", "top4": 20.8, "win": 3.3, "pla": 13.0}, {"no": 10, "name": "牛精新星", "jockey": "杜苑欣", "draw": 4, "wt": 120, "style": "居中", "top4": 9.8, "win": 1.4, "pla": 5.7}, {"no": 7, "name": "駿驃第一", "jockey": "梁家俊", "draw": 8, "wt": 129, "style": "前置", "top4": 9.5, "win": 1.2, "pla": 6.0}, {"no": 4, "name": "駿毅快車", "jockey": "紀仁安", "draw": 11, "wt": 131, "style": "居中", "top4": 8.9, "win": 1.1, "pla": 5.2}, {"no": 9, "name": "文明福星", "jockey": "班德禮", "draw": 10, "wt": 123, "style": "前置", "top4": 7.2, "win": 1.1, "pla": 4.8}]}, {"id": "HV_R7", "no": 7, "label": "R7 1650m", "title": "第7場 堅尼地城讓賽 (1650m 三班)", "conf": 92.7, "star": false, "horses": [{"no": 7, "name": "金錢遊戲", "jockey": "潘頓", "draw": 7, "wt": 121, "style": "居中", "top4": 94.2, "win": 45.1, "pla": 86.5}, {"no": 3, "name": "風將", "jockey": "麥文堅", "draw": 4, "wt": 129, "style": "前置", "top4": 57.1, "win": 11.5, "pla": 41.9}, {"no": 2, "name": "中國心", "jockey": "艾道拿", "draw": 10, "wt": 129, "style": "前置", "top4": 51.5, "win": 9.3, "pla": 36.9}, {"no": 5, "name": "細水長流", "jockey": "艾兆禮", "draw": 6, "wt": 122, "style": "居中", "top4": 50.5, "win": 9.3, "pla": 35.6}, {"no": 12, "name": "卓越蒨鋒", "jockey": "巴度", "draw": 3, "wt": 117, "style": "領放", "top4": 37.2, "win": 6.6, "pla": 25.7}, {"no": 10, "name": "紫辰之星", "jockey": "紀仁安", "draw": 12, "wt": 120, "style": "後上", "top4": 32.2, "win": 5.2, "pla": 22.1}, {"no": 1, "name": "將義", "jockey": "何澤堯", "draw": 1, "wt": 134, "style": "居中", "top4": 22.0, "win": 3.8, "pla": 14.6}, {"no": 9, "name": "勁進駒", "jockey": "鍾易禮", "draw": 11, "wt": 120, "style": "領放", "top4": 13.2, "win": 2.1, "pla": 8.8}, {"no": 6, "name": "哥倫布", "jockey": "黃智弘", "draw": 8, "wt": 121, "style": "後上", "top4": 13.0, "win": 2.3, "pla": 8.8}, {"no": 4, "name": "凌登", "jockey": "黎應揚", "draw": 5, "wt": 135, "style": "領放", "top4": 13.0, "win": 2.0, "pla": 8.2}, {"no": 8, "name": "天時威威", "jockey": "蔡明紹", "draw": 9, "wt": 121, "style": "領放", "top4": 12.7, "win": 2.1, "pla": 8.8}, {"no": 11, "name": "小丰匠", "jockey": "潘明輝", "draw": 2, "wt": 118, "style": "後上", "top4": 3.3, "win": 0.6, "pla": 2.3}]}, {"id": "HV_R8", "no": 8, "label": "R8 1200m", "title": "第8場 柴灣讓賽 (1200m 三班)", "conf": 95.0, "star": true, "horses": [{"no": 5, "name": "何方來聲", "jockey": "潘頓", "draw": 11, "wt": 124, "style": "領放", "top4": 94.8, "win": 44.9, "pla": 87.5}, {"no": 10, "name": "創寶駒", "jockey": "巴度", "draw": 5, "wt": 119, "style": "居中", "top4": 73.6, "win": 16.8, "pla": 56.1}, {"no": 6, "name": "輝灑自如", "jockey": "袁幸堯", "draw": 10, "wt": 123, "style": "前置", "top4": 56.8, "win": 10.9, "pla": 39.8}, {"no": 1, "name": "俏眼光", "jockey": "麥文堅", "draw": 3, "wt": 135, "style": "居中", "top4": 36.6, "win": 6.2, "pla": 25.1}, {"no": 11, "name": "黃金大亨", "jockey": "黃智弘", "draw": 2, "wt": 117, "style": "前置", "top4": 30.2, "win": 4.9, "pla": 19.9}, {"no": 2, "name": "馬達", "jockey": "田泰安", "draw": 9, "wt": 131, "style": "領放", "top4": 28.9, "win": 4.5, "pla": 19.7}, {"no": 4, "name": "朗日自強", "jockey": "梁家俊", "draw": 12, "wt": 126, "style": "前置", "top4": 27.9, "win": 4.5, "pla": 18.4}, {"no": 8, "name": "禾道豐", "jockey": "艾兆禮", "draw": 4, "wt": 121, "style": "後上", "top4": 15.9, "win": 2.7, "pla": 10.4}, {"no": 3, "name": "好節拍", "jockey": "黎應揚", "draw": 7, "wt": 130, "style": "後上", "top4": 10.8, "win": 1.3, "pla": 7.2}, {"no": 7, "name": "天賦之才", "jockey": "楊明綸", "draw": 1, "wt": 122, "style": "後上", "top4": 9.3, "win": 1.1, "pla": 6.0}, {"no": 9, "name": "開心福星", "jockey": "潘明輝", "draw": 8, "wt": 120, "style": "前置", "top4": 8.4, "win": 1.3, "pla": 5.5}, {"no": 12, "name": "自動自覺", "jockey": "杜苑欣", "draw": 6, "wt": 117, "style": "前置", "top4": 6.8, "win": 0.9, "pla": 4.3}]}, {"id": "HV_R9", "no": 9, "label": "R9 1200m", "title": "第9場 柴灣讓賽 (1200m 三班)", "conf": 87.9, "star": false, "horses": [{"no": 8, "name": "傑出雷霆", "jockey": "田泰安", "draw": 6, "wt": 126, "style": "居中", "top4": 77.5, "win": 24.3, "pla": 63.1}, {"no": 4, "name": "雪毽神駒", "jockey": "黎應揚", "draw": 10, "wt": 131, "style": "居中", "top4": 72.4, "win": 21.6, "pla": 57.8}, {"no": 1, "name": "加州本事", "jockey": "杜苑欣", "draw": 9, "wt": 135, "style": "領放", "top4": 62.0, "win": 15.4, "pla": 47.8}, {"no": 2, "name": "踏雪尋梅", "jockey": "奧爾民", "draw": 8, "wt": 135, "style": "領放", "top4": 44.7, "win": 10.7, "pla": 32.7}, {"no": 3, "name": "福星小子", "jockey": "麥文堅", "draw": 5, "wt": 131, "style": "居中", "top4": 34.6, "win": 6.6, "pla": 24.1}, {"no": 5, "name": "耀寶", "jockey": "巴度", "draw": 3, "wt": 129, "style": "後上", "top4": 32.9, "win": 6.9, "pla": 23.2}, {"no": 9, "name": "使命必得", "jockey": "蔡明紹", "draw": 2, "wt": 124, "style": "領放", "top4": 16.7, "win": 3.4, "pla": 11.2}, {"no": 11, "name": "風采人生", "jockey": "黃智弘", "draw": 7, "wt": 120, "style": "領放", "top4": 15.8, "win": 3.0, "pla": 10.6}, {"no": 10, "name": "贏完又贏", "jockey": "巫顯東", "draw": 4, "wt": 121, "style": "後上", "top4": 15.7, "win": 2.9, "pla": 10.3}, {"no": 6, "name": "高士威勁", "jockey": "袁幸堯", "draw": 11, "wt": 126, "style": "領放", "top4": 13.1, "win": 2.4, "pla": 9.2}, {"no": 7, "name": "得道猴王", "jockey": "鍾易禮", "draw": 12, "wt": 126, "style": "居中", "top4": 10.7, "win": 2.0, "pla": 7.2}, {"no": 12, "name": "活力禾道", "jockey": "楊明綸", "draw": 1, "wt": 119, "style": "後上", "top4": 3.8, "win": 0.8, "pla": 2.8}]}];
+
+    // =========================================================================
+    // 2. ARCADE SYNTH SOUND ENGINE (Web Audio API — Zero External Audio Files)
+    // =========================================================================
+    // Auto-populated by fetch_results.py (official HKJC Top-4 & dividends per raceId)
+    const OFFICIAL_RESULTS = {};
+
+    const SFX = {
+      ctx: null,
+      enabled: true,
+      ensure() {
+        if (!this.enabled) return null;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          this.ctx = new AC();
+        }
+        if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+        return this.ctx;
+      },
+      // Crisp mechanical switch click when picking a horse
+      click(pitch = 620) {
+        const c = this.ensure(); if (!c) return;
+        const now = c.currentTime;
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(pitch, now);
+        o.frequency.exponentialRampToValueAtTime(pitch * 1.45, now + 0.045);
+        g.gain.setValueAtTime(0.11, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+        o.connect(g); g.connect(c.destination);
+        o.start(now); o.stop(now + 0.06);
+      },
+      // Heavy poker chip clack
+      chip() {
+        const c = this.ensure(); if (!c) return;
+        const now = c.currentTime;
+        [1420, 2150].forEach((f, idx) => {
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = "sine";
+          o.frequency.setValueAtTime(f, now + idx * 0.015);
+          g.gain.setValueAtTime(0.08, now + idx * 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.015 + 0.06);
+          o.connect(g); g.connect(c.destination);
+          o.start(now + idx * 0.015); o.stop(now + idx * 0.015 + 0.065);
+        });
+      },
+      // Satisfying lock-in slam!
+      lockIn() {
+        const c = this.ensure(); if (!c) return;
+        const now = c.currentTime;
+        const o1 = c.createOscillator(), g1 = c.createGain();
+        o1.type = "sawtooth";
+        o1.frequency.setValueAtTime(190, now);
+        o1.frequency.exponentialRampToValueAtTime(85, now + 0.14);
+        g1.gain.setValueAtTime(0.14, now);
+        g1.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        o1.connect(g1); g1.connect(c.destination);
+        o1.start(now); o1.stop(now + 0.17);
+
+        const o2 = c.createOscillator(), g2 = c.createGain();
+        o2.type = "triangle";
+        o2.frequency.setValueAtTime(784, now + 0.05);
+        o2.frequency.setValueAtTime(1046.5, now + 0.12);
+        g2.gain.setValueAtTime(0.12, now + 0.05);
+        g2.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        o2.connect(g2); g2.connect(c.destination);
+        o2.start(now + 0.05); o2.stop(now + 0.3);
+      },
+      // Exhilarating coin cascade + jackpot fanfare on winning settlement!
+      jackpot() {
+        const c = this.ensure(); if (!c) return;
+        const now = c.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
+        notes.forEach((f, i) => {
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = "triangle";
+          const t = now + i * 0.075;
+          o.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.exponentialRampToValueAtTime(0.15, t + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+          o.connect(g); g.connect(c.destination);
+          o.start(t); o.stop(t + 0.4);
+        });
+      },
+      // Soft descending thud on losing race
+      miss() {
+        const c = this.ensure(); if (!c) return;
+        const now = c.currentTime;
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(320, now);
+        o.frequency.exponentialRampToValueAtTime(140, now + 0.26);
+        g.gain.setValueAtTime(0.11, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        o.connect(g); g.connect(c.destination);
+        o.start(now); o.stop(now + 0.3);
+      }
+    };
+
+    // =========================================================================
+    // 3. CANVAS CONFETTI & FLOATING NUMBER FX ENGINE
+    // =========================================================================
+    const fxCanvas = document.getElementById("fxCanvas");
+    const fxCtx = fxCanvas.getContext("2d");
+    let particles = [];
+    let fxRunning = false;
+
+    function resizeFx() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeFx);
+    resizeFx();
+
+    function burstParticles(x, y, count = 45, palette = ["#facc15", "#22c55e", "#38bdf8", "#f97316", "#ffffff"]) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 2.5 + Math.random() * 9.5;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 3.5,
+          size: 4 + Math.random() * 6,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.28,
+          life: 1,
+          decay: 0.012 + Math.random() * 0.015,
+          color: palette[i % palette.length]
+        });
+      }
+      if (!fxRunning) {
+        fxRunning = true;
+        requestAnimationFrame(tickFx);
+      }
+    }
+
+    function tickFx() {
+      fxCtx.imageSmoothingEnabled = false;
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      particles = particles.filter(p => p.life > 0);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.24; // gravity
+        p.vx *= 0.985;
+        p.life -= p.decay;
+        const s = Math.max(4, Math.round(p.size / 2) * 2);
+        const px = Math.round(p.x / 2) * 2;
+        const py = Math.round(p.y / 2) * 2;
+        fxCtx.globalAlpha = Math.max(0, Math.round(p.life * 4) / 4);
+        fxCtx.fillStyle = "#000000";
+        fxCtx.fillRect(px + 2, py + 2, s, s);
+        fxCtx.fillStyle = p.color;
+        fxCtx.fillRect(px, py, s, s);
+      });
+      fxCtx.globalAlpha = 1;
+      if (particles.length > 0) requestAnimationFrame(tickFx);
+      else fxRunning = false;
+    }
+
+    function spawnFloatingNumber(text, color, anchorEl = null) {
+      const div = document.createElement("div");
+      div.className = "float-popup text-2xl sm:text-3xl";
+      div.style.color = color;
+      div.textContent = text;
+      let cx = window.innerWidth * 0.5;
+      let cy = window.innerHeight * 0.42;
+      if (anchorEl) {
+        const r = anchorEl.getBoundingClientRect();
+        cx = r.left + r.width / 2;
+        cy = r.top;
+      }
+      div.style.left = `${cx}px`;
+      div.style.top = `${cy}px`;
+      document.body.appendChild(div);
+      setTimeout(() => div.remove(), 1300);
+    }
+
+    // Smooth Rolling Odometer Counter
+    const animMap = new WeakMap();
+    function rollNumber(el, fromVal, toVal, formatter, duration = 420) {
+      if (animMap.has(el)) cancelAnimationFrame(animMap.get(el));
+      if (Math.abs(toVal - fromVal) < 0.01) {
+        el.textContent = formatter(toVal);
+        return;
+      }
+      el.classList.remove("num-pop");
+      void el.offsetWidth;
+      el.classList.add("num-pop");
+      const start = performance.now();
+      const step = now => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const cur = fromVal + (toVal - fromVal) * eased;
+        el.textContent = formatter(cur);
+        if (t < 1) animMap.set(el, requestAnimationFrame(step));
+      };
+      animMap.set(el, requestAnimationFrame(step));
+    }
+
+    // =========================================================================
+    // 4. PERSISTENT STATE & BET EVALUATION MATH
+    // =========================================================================
+    const SIM_STORAGE_KEY = "hkjc_paper_sim_v1";
+
+    const app = {
+      raceId: "HV_R1",
+      pool: "QP",
+      selMode: "box", // box | banker
+      bankers: [],
+      legs: [],
+      stake: 30,
+      filter: "all",
+      consoleTab: "bet", // bet | settle
+      prevKpi: { available: 1000, pending: 0, netPnl: 0, roi: 0, hitRate: 0 },
+      sim: { initialBankroll: 1000, bets: [], results: {} }
+    };
+
+    function loadSim() {
+      try {
+        const raw = localStorage.getItem(SIM_STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && typeof p.initialBankroll === "number" && Array.isArray(p.bets)) {
+            app.sim = { initialBankroll: p.initialBankroll, bets: p.bets, results: p.results || {} };
+          }
+        }
+      } catch (_) {}
+    }
+
+    function saveSim() {
+      try { localStorage.setItem(SIM_STORAGE_KEY, JSON.stringify(app.sim)); } catch (_) {}
+    }
+
+    function getRace() { return RACES.find(r => r.id === app.raceId) || RACES[0]; }
+    function nCr(n, r) { if (r < 0 || r > n) return 0; let v = 1; for (let i = 1; i <= r; i++) v = v * (n - i + 1) / i; return Math.round(v); }
+    function nPr(n, r) { if (r < 0 || r > n) return 0; let v = 1; for (let i = 0; i < r; i++) v *= (n - i); return v; }
+
+    function buildParsedSelection() {
+      const pool = app.pool;
+      const bankers = [...app.bankers];
+      const legs = [...app.legs];
+
+      if (pool === "WIN" || pool === "PLA") {
+        const nums = [...new Set([...bankers, ...legs])];
+        if (!nums.length) return { valid:false, error:"點擊左側馬匹磚塊揀馬" };
+        return { valid:true, mode:"box", nums, combos:nums.length, display:nums.join(",") };
+      }
+
+      if (app.selMode === "banker") {
+        if (!bankers.length) return { valid:false, error:"請先點 1 匹膽馬 (★)" };
+        if (pool === "QIN" || pool === "QP") {
+          if (bankers.length !== 1) return { valid:false, error:"連贏/位置Q 請只選 1 匹膽馬" };
+          if (!legs.length) return { valid:false, error:"請再點擊至少 1 匹拖腳" };
+          return { valid:true, mode:"banker", bankers, legs, combos:legs.length, display:`${bankers[0]}膽拖${legs.join(",")}` };
+        }
+        if (pool === "F4") {
+          if (bankers.length > 3) return { valid:false, error:"四連環最多 3 匹膽馬" };
+          const need = 4 - bankers.length;
+          if (legs.length < need) return { valid:false, error:`還需選擇最少 ${need} 匹拖腳` };
+          return { valid:true, mode:"banker", bankers, legs, combos:nCr(legs.length, need), display:`${bankers.join(",")}膽拖${legs.join(",")}` };
+        }
+        if (pool === "QTT") {
+          if (bankers.length !== 1 || legs.length < 3) return { valid:false, error:"四重彩膽拖需 1 膽配最少 3 腳" };
+          return { valid:true, mode:"banker", bankers, legs, combos:nCr(legs.length, 3) * 24, display:`${bankers[0]}膽拖${legs.join(",")}全保` };
+        }
+      }
+
+      const nums = [...new Set([...bankers, ...legs])];
+      const minN = POOL_META[pool].minNums;
+      if (nums.length < minN) return { valid:false, error:`${POOL_META[pool].label}最少要揀 ${minN} 匹馬` };
+      const combos = (pool === "QIN" || pool === "QP") ? nCr(nums.length, 2)
+        : pool === "F4" ? nCr(nums.length, 4)
+        : nPr(nums.length, 4);
+      return { valid:true, mode:"box", nums, combos, display: pool === "QTT" ? `${nums.join(",")}複式` : nums.join(",") };
+    }
+
+    function estimateSelectionHitRate(race, parsed, pool) {
+      if (!parsed.valid) return null;
+      const byNo = Object.fromEntries(race.horses.map(h => [h.no, h]));
+      const pw = no => (byNo[no]?.win || 4) / 100;
+      const pp = no => (byNo[no]?.pla || 14) / 100;
+      const p4 = no => (byNo[no]?.top4 || 20) / 100;
+      if (pool === "WIN") return Math.min(96, parsed.nums.reduce((a, n) => a + pw(n) * 100, 0));
+      if (pool === "PLA") {
+        const miss = parsed.nums.reduce((a, n) => a * (1 - pp(n)), 1);
+        return Math.min(98, (1 - miss) * 100);
+      }
+      if (pool === "QIN" || pool === "QP") {
+        const mult = pool === "QP" ? 1.55 : 0.72;
+        if (parsed.mode === "banker") {
+          const pb = pp(parsed.bankers[0]);
+          const pLegs = 1 - parsed.legs.reduce((a, n) => a * (1 - pp(n) * 0.75), 1);
+          return Math.min(92, pb * pLegs * mult * 100);
+        }
+        const sumP = parsed.nums.reduce((a, n) => a + pp(n), 0);
+        return Math.min(90, Math.pow(Math.min(1, sumP / 2.6), 1.7) * mult * 75);
+      }
+      if (pool === "F4" || pool === "QTT") {
+        const all = parsed.mode === "banker" ? [...parsed.bankers, ...parsed.legs] : parsed.nums;
+        const avg4 = all.reduce((a, n) => a + p4(n), 0) / 4;
+        const base = Math.min(58, Math.pow(Math.min(1, avg4), 2.3) * 52);
+        return Math.max(0.8, base);
+      }
+      return null;
+    }
+
+    function evaluateTicket(bet, order, divs) {
+      const [r1, r2, r3, r4] = order;
+      const top4 = [r1, r2, r3, r4];
+      const sel = bet.parsed;
+      const unitRatio = (bet.stake / Math.max(1, bet.combos)) / 10;
+      let divSum = 0;
+
+      if (bet.pool === "WIN") {
+        if ((sel.nums || []).includes(r1)) divSum += (divs.win || 0);
+      } else if (bet.pool === "PLA") {
+        if ((sel.nums || []).includes(r1)) divSum += (divs.p1 || 0);
+        if ((sel.nums || []).includes(r2)) divSum += (divs.p2 || 0);
+        if ((sel.nums || []).includes(r3)) divSum += (divs.p3 || 0);
+      } else if (bet.pool === "QIN") {
+        const has = (a, b) => sel.mode === "banker"
+          ? ((sel.bankers[0] === a && sel.legs.includes(b)) || (sel.bankers[0] === b && sel.legs.includes(a)))
+          : (sel.nums.includes(a) && sel.nums.includes(b));
+        if (has(r1, r2)) divSum += (divs.qin || 0);
+      } else if (bet.pool === "QP") {
+        const has = (a, b) => sel.mode === "banker"
+          ? ((sel.bankers[0] === a && sel.legs.includes(b)) || (sel.bankers[0] === b && sel.legs.includes(a)))
+          : (sel.nums.includes(a) && sel.nums.includes(b));
+        if (has(r1, r2)) divSum += (divs.qp12 || 0);
+        if (has(r1, r3)) divSum += (divs.qp13 || 0);
+        if (has(r2, r3)) divSum += (divs.qp23 || 0);
+      } else if (bet.pool === "F4") {
+        const ok = sel.mode === "banker"
+          ? (sel.bankers.every(b => top4.includes(b)) && top4.every(x => sel.bankers.includes(x) || sel.legs.includes(x)))
+          : top4.every(x => sel.nums.includes(x));
+        if (ok) divSum += (divs.f4 || 0);
+      } else if (bet.pool === "QTT") {
+        const ok = sel.mode === "exact"
+          ? order.every((x, i) => sel.nums[i] === x)
+          : sel.mode === "banker"
+            ? (top4.includes(sel.bankers[0]) && top4.every(x => x === sel.bankers[0] || sel.legs.includes(x)))
+            : top4.every(x => sel.nums.includes(x));
+        if (ok) divSum += (divs.qtt || 0);
+      }
+
+      const payout = Math.round(divSum * unitRatio * 10) / 10;
+      return { won: payout > 0, payout, net: Math.round((payout - bet.stake) * 10) / 10 };
+    }
+
+    function getMetrics() {
+      let pending = 0, settledStake = 0, settledPayout = 0, settledCnt = 0, wonCnt = 0;
+      app.sim.bets.forEach(b => {
+        if (b.status === "pending") pending += b.stake;
+        else {
+          settledCnt++;
+          settledStake += b.stake;
+          settledPayout += (b.payout || 0);
+          if (b.payout > 0) wonCnt++;
+        }
+      });
+      // Compute current win streak from newest settled bets
+      let streak = 0;
+      for (const b of app.sim.bets) {
+        if (b.status !== "settled") continue;
+        if (b.payout > 0) streak++;
+        else break;
+      }
+      const netPnl = Math.round((settledPayout - settledStake) * 10) / 10;
+      const available = Math.round((app.sim.initialBankroll - pending + netPnl) * 10) / 10;
+      const equity = Math.round((app.sim.initialBankroll + netPnl) * 10) / 10;
+      const roi = settledStake > 0 ? Math.round((netPnl / settledStake) * 1000) / 10 : 0;
+      const hitRate = settledCnt > 0 ? Math.round((wonCnt / settledCnt) * 1000) / 10 : 0;
+      return { pending, settledStake, settledPayout, settledCnt, wonCnt, netPnl, available, equity, roi, hitRate, streak };
+    }
+
+    // =========================================================================
+    // 5. RENDERING
+    // =========================================================================
+    function fmtMoney(v) {
+      return `HK$${Number(v).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`;
+    }
+
+    function renderKpis(animate = true) {
+      const m = getMetrics();
+      const prev = app.prevKpi;
+      document.getElementById("inpInitBankroll").value = String(app.sim.initialBankroll);
+
+      const balEl = document.getElementById("kpiBalance");
+      const pendEl = document.getElementById("kpiPending");
+      const pnlEl = document.getElementById("kpiPnl");
+      const roiEl = document.getElementById("kpiRoi");
+      const hitEl = document.getElementById("kpiHit");
+
+      if (animate) {
+        rollNumber(balEl, prev.available, m.available, v => fmtMoney(v));
+        rollNumber(pendEl, prev.pending, m.pending, v => fmtMoney(v));
+        rollNumber(pnlEl, prev.netPnl, m.netPnl, v => `${v >= 0 ? "+" : "-"}${fmtMoney(Math.abs(v))}`);
+        rollNumber(roiEl, prev.roi, m.roi, v => `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`);
+        rollNumber(hitEl, prev.hitRate, m.hitRate, v => `${v.toFixed(1)}%`);
+      } else {
+        balEl.textContent = fmtMoney(m.available);
+        pendEl.textContent = fmtMoney(m.pending);
+        pnlEl.textContent = `${m.netPnl >= 0 ? "+" : "-"}${fmtMoney(Math.abs(m.netPnl))}`;
+        roiEl.textContent = `${m.roi >= 0 ? "+" : ""}${m.roi.toFixed(1)}%`;
+        hitEl.textContent = `${m.hitRate.toFixed(1)}%`;
+      }
+
+      const col = m.netPnl > 0 ? "var(--success)" : m.netPnl < 0 ? "var(--error)" : "var(--foreground)";
+      pnlEl.style.color = col;
+      roiEl.style.color = col;
+      document.getElementById("kpiStreak").textContent = m.streak >= 2 ? `🔥 連中 ${m.streak} 飛！` : `已結算 ${m.wonCnt}/${m.settledCnt} 飛`;
+
+      app.prevKpi = { available: m.available, pending: m.pending, netPnl: m.netPnl, roi: m.roi, hitRate: m.hitRate };
+      drawEquityCurve(m);
+    }
+
+    function renderRaceBar() {
+      const wrap = document.getElementById("raceBar");
+      wrap.innerHTML = RACES.map(r => {
+        const pendCnt = app.sim.bets.filter(b => b.raceId === r.id && b.status === "pending").length;
+        const active = r.id === app.raceId;
+        return `
+          <button class="race-btn seg-btn btn-3d text-xs px-3 py-1.5 bg-[var(--content)] cursor-pointer flex items-center gap-1.5 font-mono font-bold"
+            data-rid="${r.id}" aria-pressed="${active}">
+            <span>${r.star ? "★ " : ""}${r.label}</span>
+            ${pendCnt > 0 ? `<span class="px-1.5 py-0.2 text-xs font-mono font-black bg-[var(--warning)] text-slate-950 border border-black">${pendCnt}</span>` : ""}
+          </button>`;
+      }).join("");
+
+      const cur = getRace();
+      document.getElementById("raceMetaBanner").textContent = `${cur.title} ｜ 信心 ${cur.conf}`;
+
+      wrap.querySelectorAll(".race-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          SFX.click(520);
+          app.raceId = btn.dataset.rid;
+          app.bankers = [];
+          app.legs = [];
+          renderAll(false);
+        });
+      });
+    }
+
+    function renderHorseGrid() {
+      const race = getRace();
+      const wrap = document.getElementById("horseGrid");
+
+      wrap.innerHTML = race.horses.map((h, idx) => {
+        const isBanker = app.bankers.includes(h.no);
+        const isLeg = app.legs.includes(h.no);
+        const pickState = isBanker ? "banker" : isLeg ? "leg" : "none";
+        const silk = SILK_COLORS[(h.no - 1) % SILK_COLORS.length];
+        const tag = isBanker ? "★膽" : isLeg ? "✓選" : (idx < 4 ? `#${idx + 1}` : "");
+        return `
+          <button class="horse-tile text-left bg-[var(--card)] p-2.5 cursor-pointer relative overflow-hidden"
+            data-no="${h.no}" data-pick="${pickState}">
+            <div class="absolute left-0 top-0 bottom-0 w-2" style="background:${silk}; border-right:2px solid rgba(0,0,0,0.45);"></div>
+            <div class="pl-2.5 space-y-1.5">
+              <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="font-mono font-black text-base leading-none px-1 py-0.5 border border-[var(--border)] bg-[var(--content)]">${h.no}</span>
+                  <span class="font-black text-sm truncate">${h.name}</span>
+                </div>
+                ${tag ? `<span class="text-xs font-mono font-black px-1.5 py-0.5 border ${
+                  isBanker ? 'bg-[var(--warning)] text-slate-950 border-black' : isLeg ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-black' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)]'
+                }">${tag}</span>` : ""}
+              </div>
+              <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+                <span class="truncate font-bold">${h.jockey} · ${h.draw}檔 · ${h.style}</span>
+                <span class="font-mono font-black text-[var(--foreground)] shrink-0">${h.top4}%</span>
+              </div>
+              <div class="px-bar">
+                <div class="px-bar-fill" style="width:${Math.min(100, h.top4)}%; color:${isBanker ? 'var(--warning)' : isLeg || idx < 4 ? 'var(--primary)' : 'var(--muted-foreground)'};"></div>
+              </div>
+            </div>
+          </button>`;
+      }).join("");
+
+      wrap.querySelectorAll(".horse-tile").forEach(tile => {
+        tile.addEventListener("click", () => {
+          const no = Number(tile.dataset.no);
+          const canBanker = app.selMode === "banker" && app.pool !== "WIN" && app.pool !== "PLA";
+          if (canBanker) {
+            const maxBankers = app.pool === "F4" ? 3 : 1;
+            if (app.bankers.includes(no)) {
+              app.bankers = app.bankers.filter(x => x !== no);
+              SFX.click(420);
+            } else if (app.legs.includes(no)) {
+              app.legs = app.legs.filter(x => x !== no);
+              SFX.click(420);
+            } else if (app.bankers.length < maxBankers) {
+              app.bankers.push(no);
+              SFX.click(860);
+            } else {
+              app.legs.push(no);
+              SFX.click(660);
+            }
+          } else {
+            if (app.legs.includes(no)) {
+              app.legs = app.legs.filter(x => x !== no);
+              SFX.click(420);
+            } else {
+              app.legs.push(no);
+              SFX.click(680);
+            }
+          }
+          renderHorseGrid();
+          renderBetPreview();
+        });
+      });
+    }
+
+    function renderBetPreview() {
+      const race = getRace();
+      const parsed = buildParsedSelection();
+      const stake = Math.max(0, Number(app.stake) || 0);
+      const pm = POOL_META[app.pool];
+
+      document.getElementById("slipPoolLabel").textContent =
+        `${race.label} · ${pm.label} (${app.selMode === "banker" && !["WIN","PLA"].includes(app.pool) ? "膽拖" : "單/複式"})`;
+      document.getElementById("inpStake").value = String(stake);
+
+      // Always keep settle tab pending banner synced to current race
+      const pendList = app.sim.bets.filter(b => b.raceId === app.raceId && b.status === "pending");
+      const pendAmt = pendList.reduce((a, b) => a + b.stake, 0);
+      document.getElementById("settlePendingInfo").textContent = pendList.length
+        ? `${race.title} 目前有 ${pendList.length} 注待結算（共 HK$${pendAmt}），輸入賽果後按結算即自動派彩！`
+        : `${race.title} 暫無待結算模擬飛，請先切換回「模擬落注終端」落飛。`;
+
+      const lockBtn = document.getElementById("btnLockBet");
+      if (!parsed.valid) {
+        document.getElementById("slipHorsesReadout").textContent = parsed.error;
+        document.getElementById("slipCombos").textContent = "0 注";
+        document.getElementById("slipPerUnit").textContent = "$0.00";
+        document.getElementById("slipHitEst").textContent = "—";
+        document.getElementById("slipRuleBadge").textContent = "請先揀馬";
+        document.getElementById("slipRuleBadge").style.color = "var(--muted-foreground)";
+        lockBtn.textContent = `鎖定落模擬飛 · LOCK IN (HK$${stake})`;
+        return;
+      }
+
+      const unit = stake / parsed.combos;
+      const okStd = unit >= 10;
+      const okFlexi = pm.flexi && ((app.pool === "QTT" && stake >= 24) || stake >= 100) && unit >= 1;
+      const badge = document.getElementById("slipRuleBadge");
+      if (okStd) {
+        badge.textContent = "標準注 OK";
+        badge.style.color = "var(--success)";
+      } else if (okFlexi) {
+        badge.textContent = "靈活玩 OK";
+        badge.style.color = "var(--primary)";
+      } else {
+        badge.textContent = "低於馬會最低門檻";
+        badge.style.color = "var(--warning)";
+      }
+
+      const hitEst = estimateSelectionHitRate(race, parsed, app.pool);
+      document.getElementById("slipHorsesReadout").textContent = parsed.display;
+      document.getElementById("slipCombos").textContent = `${parsed.combos} 注`;
+      document.getElementById("slipPerUnit").textContent = `$${unit.toFixed(2)}`;
+      document.getElementById("slipHitEst").textContent = hitEst != null ? `${hitEst.toFixed(1)}%` : "—";
+      lockBtn.textContent = `鎖定落模擬飛 · LOCK IN (HK$${stake})`;
+    }
+
+    function drawEquityCurve(m) {
+      const settled = [...app.sim.bets].filter(b => b.status === "settled").reverse();
+      const pts = [app.sim.initialBankroll];
+      let run = app.sim.initialBankroll;
+      settled.forEach(b => { run = Math.round((run + b.net) * 10) / 10; pts.push(run); });
+
+      document.getElementById("curveMeta").textContent = `起始 $${app.sim.initialBankroll} → 現值 $${m.equity}`;
+      const W = 440, H = 165, padL = 52, padR = 16, padT = 16, padB = 26;
+      const minV = Math.min(...pts, app.sim.initialBankroll * 0.9);
+      const maxV = Math.max(...pts, app.sim.initialBankroll * 1.1);
+      const span = Math.max(10, maxV - minV);
+      const x = i => padL + (pts.length === 1 ? (W - padL - padR) / 2 : (i / (pts.length - 1)) * (W - padL - padR));
+      const y = v => padT + ((maxV - v) / span) * (H - padT - padB);
+      const baseY = y(app.sim.initialBankroll);
+      const lineStr = pts.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+      const stroke = m.netPnl >= 0 ? "var(--success)" : "var(--error)";
+
+      document.getElementById("equitySvgWrap").innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-40" shape-rendering="crispEdges">
+          <line x1="${padL}" y1="${baseY.toFixed(1)}" x2="${W - padR}" y2="${baseY.toFixed(1)}" stroke="var(--muted-foreground)" stroke-width="2" stroke-dasharray="4 4" />
+          <text x="${padL - 6}" y="${(baseY + 4).toFixed(1)}" text-anchor="end" font-size="12" font-family="monospace" fill="var(--muted-foreground)">$${app.sim.initialBankroll}</text>
+          <text x="${padL - 6}" y="${padT + 8}" text-anchor="end" font-size="12" font-family="monospace" fill="var(--muted-foreground)">$${Math.round(maxV)}</text>
+          <text x="${padL - 6}" y="${H - padB}" text-anchor="end" font-size="12" font-family="monospace" fill="var(--muted-foreground)">$${Math.round(minV)}</text>
+          ${pts.length > 1 ? `<polyline fill="none" stroke="${stroke}" stroke-width="3" points="${lineStr}" shape-rendering="auto" />` : ""}
+          ${pts.map((v, i) => `<rect x="${(x(i) - 4).toFixed(1)}" y="${(y(v) - 4).toFixed(1)}" width="8" height="8" fill="${v >= app.sim.initialBankroll ? 'var(--success)' : 'var(--error)'}" stroke="#000" stroke-width="1.5" />`).join("")}
+          <text x="${x(0).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--muted-foreground)">初始</text>
+          ${pts.length > 1 ? `<text x="${x(pts.length - 1).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--muted-foreground)">#${pts.length - 1}</text>` : ""}
+        </svg>
+      `;
+    }
+
+    function renderLedger() {
+      const list = app.sim.bets.filter(b => app.filter === "all" ? true : b.status === app.filter);
+      const tbody = document.getElementById("ledgerBody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-7 text-center text-[var(--muted-foreground)]">未有模擬注單。點擊左側馬匹磚塊並按「鎖定落模擬飛」即可開始記帳！</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(b => {
+        const resTxt = b.resultOrder ? b.resultOrder.join("-") : "—";
+        const badge = b.status === "pending"
+          ? `<span class="px-2 py-0.5 rounded-md bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]">待結算</span>`
+          : b.payout > 0
+            ? `<span class="px-2 py-0.5 rounded-md font-bold" style="background-color:color-mix(in srgb, var(--success) 18%, transparent); color:var(--success);">命中!</span>`
+            : `<span class="px-2 py-0.5 rounded-md" style="background-color:color-mix(in srgb, var(--error) 14%, transparent); color:var(--error);">未中</span>`;
+        const col = b.net > 0 ? "var(--success)" : b.net < 0 ? "var(--error)" : "var(--muted-foreground)";
+        const lastCol = b.status === "pending"
+          ? `<button data-del="${b.id}" class="cancel-ticket text-xs text-[var(--error)] hover:underline cursor-pointer font-semibold">退飛</button>`
+          : `<span class="font-mono font-black" style="color:${col};">${b.net >= 0 ? "+" : ""}HK$${b.net.toFixed(1)}</span>`;
+        return `
+          <tr>
+            <td class="py-2.5 px-3"><div class="font-bold">${b.raceLabel}</div><div class="text-xs font-mono text-[var(--muted-foreground)]">${b.time}</div></td>
+            <td class="py-2.5 px-2"><span class="font-bold text-[var(--primary)]">${POOL_META[b.pool]?.label || b.pool}</span> <span class="font-mono">${b.parsed.display}</span> <span class="text-[var(--muted-foreground)]">(${b.combos}注)</span></td>
+            <td class="py-2.5 px-2 text-right font-mono font-bold">HK$${b.stake}</td>
+            <td class="py-2.5 px-2 text-center font-mono">${resTxt}</td>
+            <td class="py-2.5 px-2 text-center">${badge}</td>
+            <td class="py-2.5 px-2 text-right font-mono">${b.status === "settled" ? `HK$${b.payout.toFixed(1)}` : "—"}</td>
+            <td class="py-2.5 px-3 text-right">${lastCol}</td>
+          </tr>`;
+      }).join("");
+
+      tbody.querySelectorAll(".cancel-ticket").forEach(btn => {
+        btn.addEventListener("click", () => {
+          SFX.click(360);
+          app.sim.bets = app.sim.bets.filter(x => x.id !== btn.dataset.del);
+          saveSim();
+          renderAll(true);
+        });
+      });
+    }
+
+    function renderAll(animateKpis = true) {
+      renderRaceBar();
+      renderHorseGrid();
+      renderBetPreview();
+      renderLedger();
+      renderKpis(animateKpis);
+    }
+
+    // =========================================================================
+    // 6. ACTIONS & EVENTS
+    // =========================================================================
+    function commitBet(raceId, pool, parsed, stake, anchorEl = null, silent = false) {
+      const m = getMetrics();
+      const amt = Math.round(Number(stake) * 10) / 10;
+      const fb = document.getElementById("betFeedback");
+      if (!parsed.valid) { if (!silent) fb.innerHTML = `<span style="color:var(--error);">${parsed.error}</span>`; return false; }
+      if (isNaN(amt) || amt < 10) { if (!silent) fb.innerHTML = `<span style="color:var(--error);">注額最少為 HK$10</span>`; return false; }
+      if (amt > m.available) { if (!silent) fb.innerHTML = `<span style="color:var(--error);">模擬餘額不足（剩餘 ${fmtMoney(m.available)}）</span>`; return false; }
+
+      const race = RACES.find(r => r.id === raceId) || RACES[0];
+      const now = new Date();
+      const ts = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}:${String(now.getSeconds()).padStart(2,"0")}`;
+      app.sim.bets.unshift({
+        id: "ARC_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        time: ts,
+        raceId: race.id,
+        raceLabel: race.label,
+        pool,
+        rawSel: parsed.display,
+        parsed,
+        combos: parsed.combos,
+        stake: amt,
+        status: "pending",
+        resultOrder: null,
+        payout: 0,
+        net: 0
+      });
+      saveSim();
+
+      if (!silent) {
+        SFX.lockIn();
+        if (anchorEl) {
+          const r = anchorEl.getBoundingClientRect();
+          burstParticles(r.left + r.width / 2, r.top + r.height / 2, 24, ["#38bdf8", "#facc15", "#ffffff"]);
+        }
+        spawnFloatingNumber(`-HK$${amt}`, "var(--warning)", anchorEl);
+        fb.innerHTML = `<span style="color:var(--success);">LOCKED IN! 已鎖定 ${race.label} ${POOL_META[pool].label} ${parsed.display}（HK$${amt}）</span>`;
+      }
+      renderAll(true);
+      return true;
+    }
+
+    function initEvents() {
+      // Pool buttons
+      document.querySelectorAll("#poolButtons .seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          SFX.click(580);
+          app.pool = btn.dataset.pool;
+          document.querySelectorAll("#poolButtons .seg-btn").forEach(b => b.setAttribute("aria-pressed", b.dataset.pool === app.pool));
+          const noBanker = app.pool === "WIN" || app.pool === "PLA";
+          document.getElementById("modeSwitchWrap").classList.toggle("opacity-40", noBanker);
+          if (noBanker) {
+            app.legs = [...new Set([...app.bankers, ...app.legs])];
+            app.bankers = [];
+          }
+          renderHorseGrid();
+          renderBetPreview();
+        });
+      });
+
+      // Box vs Banker mode
+      document.querySelectorAll("#modeSwitchWrap .seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (app.pool === "WIN" || app.pool === "PLA") return;
+          SFX.click(640);
+          app.selMode = btn.dataset.selmode;
+          document.querySelectorAll("#modeSwitchWrap .seg-btn").forEach(b => b.setAttribute("aria-pressed", b.dataset.selmode === app.selMode));
+          if (app.selMode === "box") {
+            app.legs = [...new Set([...app.bankers, ...app.legs])];
+            app.bankers = [];
+          } else if (app.bankers.length === 0 && app.legs.length > 0) {
+            app.bankers = [app.legs.shift()];
+          }
+          renderHorseGrid();
+          renderBetPreview();
+        });
+      });
+
+      // Auto-pick buttons
+      document.getElementById("btnAutoBanker3").addEventListener("click", () => {
+        SFX.click(760);
+        const r = getRace().horses;
+        if (app.pool === "WIN" || app.pool === "PLA") {
+          app.bankers = []; app.legs = [r[0].no];
+        } else {
+          app.selMode = "banker";
+          document.querySelectorAll("#modeSwitchWrap .seg-btn").forEach(b => b.setAttribute("aria-pressed", b.dataset.selmode === "banker"));
+          app.bankers = [r[0].no];
+          app.legs = [r[1].no, r[2].no, r[3].no];
+        }
+        renderHorseGrid(); renderBetPreview();
+      });
+
+      document.getElementById("btnAutoTop6").addEventListener("click", () => {
+        SFX.click(760);
+        const r = getRace().horses;
+        app.selMode = "box";
+        document.querySelectorAll("#modeSwitchWrap .seg-btn").forEach(b => b.setAttribute("aria-pressed", b.dataset.selmode === "box"));
+        app.bankers = [];
+        app.legs = r.slice(0, 6).map(h => h.no);
+        if (app.pool === "WIN" || app.pool === "PLA") {
+          app.pool = "F4";
+          document.querySelectorAll("#poolButtons .seg-btn").forEach(b => b.setAttribute("aria-pressed", b.dataset.pool === "F4"));
+          document.getElementById("modeSwitchWrap").classList.remove("opacity-40");
+        }
+        app.stake = 100;
+        renderHorseGrid(); renderBetPreview();
+      });
+
+      document.getElementById("btnClearSel").addEventListener("click", () => {
+        SFX.click(380);
+        app.bankers = []; app.legs = [];
+        renderHorseGrid(); renderBetPreview();
+      });
+
+      // Stake input & tactile chips
+      document.getElementById("inpStake").addEventListener("input", e => {
+        app.stake = Math.max(0, Number(e.target.value) || 0);
+        renderBetPreview();
+      });
+      document.querySelectorAll(".chip-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          SFX.chip();
+          app.stake = (Number(app.stake) || 0) + Number(btn.dataset.add);
+          renderBetPreview();
+        });
+      });
+      document.getElementById("btnStakeClear").addEventListener("click", () => {
+        SFX.click(350);
+        app.stake = 0;
+        renderBetPreview();
+      });
+      document.getElementById("btnStakeExact10").addEventListener("click", () => {
+        SFX.chip();
+        const p = buildParsedSelection();
+        app.stake = p.valid ? p.combos * 10 : 10;
+        renderBetPreview();
+      });
+
+      // Main LOCK IN Button
+      document.getElementById("btnLockBet").addEventListener("click", e => {
+        const parsed = buildParsedSelection();
+        commitBet(app.raceId, app.pool, parsed, app.stake, e.currentTarget, false);
+      });
+
+      // One-Click Smart Presets
+      document.getElementById("btnPresetDay100").addEventListener("click", e => {
+        const m = getMetrics();
+        if (m.available < 100) {
+          document.getElementById("betFeedback").innerHTML = `<span style="color:var(--error);">可用餘額不足 HK$100</span>`;
+          return;
+        }
+        commitBet("HV_R2", "QIN", { valid:true, mode:"banker", bankers:[1], legs:[9, 3, 8], combos:3, display:"1膽拖9,3,8" }, 30, null, true);
+        commitBet("HV_R2", "QP",  { valid:true, mode:"banker", bankers:[1], legs:[9, 3, 8], combos:3, display:"1膽拖9,3,8" }, 30, null, true);
+        commitBet("HV_R6", "WIN", { valid:true, mode:"box", nums:[2], combos:1, display:"2" }, 10, null, true);
+        commitBet("HV_R6", "QP",  { valid:true, mode:"banker", bankers:[2], legs:[8, 3, 6], combos:3, display:"2膽拖8,3,6" }, 30, e.currentTarget, false);
+        document.getElementById("betFeedback").innerHTML = `<span style="color:var(--success);">已一鍵鎖定全日主力雙場套票 HK$100（R2 $60 + R6 $40）！</span>`;
+      });
+
+      document.getElementById("btnPresetTri100").addEventListener("click", e => {
+        const m = getMetrics();
+        if (m.available < 100) {
+          document.getElementById("betFeedback").innerHTML = `<span style="color:var(--error);">可用餘額不足 HK$100</span>`;
+          return;
+        }
+        const r = getRace().horses;
+        const h1 = r[0].no, legs = [r[1].no, r[2].no, r[3].no];
+        commitBet(app.raceId, "WIN", { valid:true, mode:"box", nums:[h1], combos:1, display:`${h1}` }, 40, null, true);
+        commitBet(app.raceId, "QIN", { valid:true, mode:"banker", bankers:[h1], legs, combos:3, display:`${h1}膽拖${legs.join(",")}` }, 30, null, true);
+        commitBet(app.raceId, "QP",  { valid:true, mode:"banker", bankers:[h1], legs, combos:3, display:`${h1}膽拖${legs.join(",")}` }, 30, e.currentTarget, false);
+        document.getElementById("betFeedback").innerHTML = `<span style="color:var(--success);">已鎖定 ${getRace().label} 均衡三角套票 HK$100！</span>`;
+      });
+
+      // Console Tab Switch (Bet vs Settle)
+      const switchConsole = tab => {
+        SFX.click(560);
+        app.consoleTab = tab;
+        document.getElementById("tabBtnBet").setAttribute("aria-pressed", tab === "bet");
+        document.getElementById("tabBtnSettle").setAttribute("aria-pressed", tab === "settle");
+        document.getElementById("panelBet").classList.toggle("hidden", tab !== "bet");
+        document.getElementById("panelSettle").classList.toggle("hidden", tab !== "settle");
+        renderBetPreview();
+      };
+      document.getElementById("tabBtnBet").addEventListener("click", () => switchConsole("bet"));
+      document.getElementById("tabBtnSettle").addEventListener("click", () => switchConsole("settle"));
+
+      // Demo fill for testing visual FX before real race finishes
+      document.getElementById("btnDemoSettleFill").addEventListener("click", () => {
+        SFX.click(720);
+        const h = getRace().horses;
+        document.getElementById("res1").value = h[0].no;
+        document.getElementById("res2").value = h[1].no;
+        document.getElementById("res3").value = h[2].no;
+        document.getElementById("res4").value = h[3].no;
+        document.getElementById("dWin").value = Math.max(15, Math.round((825 / h[0].win) * 2) / 2);
+        document.getElementById("dP1").value = Math.max(11, Math.round((825 / h[0].pla) * 2) / 2);
+        document.getElementById("dP2").value = Math.max(12, Math.round((825 / h[1].pla) * 2) / 2);
+        document.getElementById("dP3").value = Math.max(14, Math.round((825 / h[2].pla) * 2) / 2);
+        document.getElementById("dQin").value = Math.round(95 + Math.random() * 65);
+        document.getElementById("dQP12").value = Math.round(32 + Math.random() * 20);
+        document.getElementById("dQP13").value = Math.round(45 + Math.random() * 28);
+        document.getElementById("dQP23").value = Math.round(58 + Math.random() * 35);
+        document.getElementById("dF4").value = Math.round(360 + Math.random() * 260);
+        document.getElementById("dQtt").value = Math.round(4200 + Math.random() * 3600);
+        document.getElementById("settleFeedback").innerHTML = `<span class="text-[var(--muted-foreground)]">已代入參考賽果與派彩（真實賽後請直接覆寫為馬會官方數字）。</span>`;
+      });
+
+      // Execute Real Post-Race Settlement!
+      document.getElementById("btnExecuteSettle").addEventListener("click", e => {
+        const order = [1, 2, 3, 4].map(i => parseInt(document.getElementById(`res${i}`).value, 10));
+        const fb = document.getElementById("settleFeedback");
+        if (order.some(x => isNaN(x)) || new Set(order).size !== 4) {
+          SFX.miss();
+          fb.innerHTML = `<span style="color:var(--error);">請輸入 4 個不重複的頭 4 名官方馬號！</span>`;
+          return;
+        }
+        const pending = app.sim.bets.filter(b => b.raceId === app.raceId && b.status === "pending");
+        if (!pending.length) {
+          SFX.miss();
+          fb.innerHTML = `<span style="color:var(--warning);">本場目前沒有待結算的模擬飛，請先落飛！</span>`;
+          return;
+        }
+        const num = id => Math.max(0, parseFloat(document.getElementById(id).value) || 0);
+        const divs = {
+          win: num("dWin"), p1: num("dP1"), p2: num("dP2"), p3: num("dP3"),
+          qin: num("dQin"), qp12: num("dQP12"), qp13: num("dQP13"), qp23: num("dQP23"),
+          f4: num("dF4"), qtt: num("dQtt")
+        };
+
+        let totStake = 0, totPay = 0, hits = 0;
+        pending.forEach(b => {
+          const ev = evaluateTicket(b, order, divs);
+          b.status = "settled";
+          b.resultOrder = order;
+          b.payout = ev.payout;
+          b.net = ev.net;
+          totStake += b.stake;
+          totPay += ev.payout;
+          if (ev.won) hits++;
+        });
+        app.sim.results[app.raceId] = { order, divs, time: new Date().toISOString() };
+        saveSim();
+
+        const net = Math.round((totPay - totStake) * 10) / 10;
+        const shell = document.getElementById("appShell");
+        if (totPay > 0) {
+          SFX.jackpot();
+          const r = e.currentTarget.getBoundingClientRect();
+          burstParticles(r.left + r.width / 2, r.top, net > 0 ? 95 : 40);
+          burstParticles(window.innerWidth * 0.25, window.innerHeight * 0.25, 45);
+          burstParticles(window.innerWidth * 0.75, window.innerHeight * 0.25, 45);
+          spawnFloatingNumber(`+HK$${totPay.toFixed(1)}`, "var(--success)", e.currentTarget);
+          shell.classList.remove("win-shake"); void shell.offsetWidth; shell.classList.add("win-shake");
+          fb.innerHTML = `<span style="color:var(--success);">BOOM! 命中 ${hits}/${pending.length} 注 ｜ 總派彩 HK$${totPay.toFixed(1)} ｜ 淨盈虧 ${net >= 0 ? "+" : ""}HK$${net.toFixed(1)}！</span>`;
+        } else {
+          SFX.miss();
+          spawnFloatingNumber(`-HK$${totStake.toFixed(1)}`, "var(--error)", e.currentTarget);
+          fb.innerHTML = `<span style="color:var(--error);">本場未命中（0/${pending.length} 注）｜ 損益 -HK$${totStake.toFixed(1)}，下場再戰！</span>`;
+        }
+        renderAll(true);
+      });
+
+      // Official Results Auto-Fill & 1-Click Auto-Settle All
+      function getOfficialMap() {
+        if (!app.loadedOfficial) app.loadedOfficial = Object.assign({}, OFFICIAL_RESULTS);
+        return app.loadedOfficial;
+      }
+
+      function refreshOfficialBadge() {
+        const map = getOfficialMap();
+        const cnt = Object.keys(map).length;
+        const badge = document.getElementById("officialResBadge");
+        if (badge) {
+          badge.textContent = cnt > 0 ? `已載入 ${cnt} 場官方賽果` : "未抓取官方賽果";
+          badge.style.color = cnt > 0 ? "var(--success)" : "var(--muted-foreground)";
+        }
+      }
+
+      function applyOfficialToInputs(raceId, silent = false) {
+        const rec = getOfficialMap()[raceId];
+        const fb = document.getElementById("settleFeedback");
+        if (!rec || !Array.isArray(rec.order) || rec.order.length < 4) {
+          if (!silent) {
+            SFX.miss();
+            fb.innerHTML = `<span style="color:var(--warning);">本場尚未有已抓取的官方賽果，請賽後執行「抓取真實賽果.bat」或按「載入賽果 JSON」。</span>`;
+          }
+          return false;
+        }
+        [0, 1, 2, 3].forEach(i => { document.getElementById(`res${i + 1}`).value = rec.order[i]; });
+        const dv = rec.divs || {};
+        const mapIds = { win:"dWin", p1:"dP1", p2:"dP2", p3:"dP3", qin:"dQin", qp12:"dQP12", qp13:"dQP13", qp23:"dQP23", f4:"dF4", qtt:"dQtt" };
+        Object.entries(mapIds).forEach(([k, id]) => { document.getElementById(id).value = dv[k] || ""; });
+        if (!silent) {
+          SFX.click(780);
+          fb.innerHTML = `<span style="color:var(--success);">已自動代入馬會官方賽果（${rec.order.join("-")}）與全部彩池派彩！按下方按鈕即可派彩。</span>`;
+        }
+        return true;
+      }
+
+      document.getElementById("btnFillOfficialRace").addEventListener("click", () => {
+        applyOfficialToInputs(app.raceId, false);
+      });
+
+      document.getElementById("btnAutoSettleAll").addEventListener("click", e => {
+        const map = getOfficialMap();
+        const fb = document.getElementById("settleFeedback");
+        const pendingAll = app.sim.bets.filter(b => b.status === "pending" && map[b.raceId]);
+        if (!pendingAll.length) {
+          const totalRes = Object.keys(map).length;
+          SFX.miss();
+          fb.innerHTML = totalRes === 0
+            ? `<span style="color:var(--warning);">尚未抓取官方賽果！賽後雙擊「抓取真實賽果.bat」再重新整理，或按「載入賽果 JSON」。</span>`
+            : `<span style="color:var(--warning);">已載入 ${totalRes} 場官方賽果，但目前沒有對應場次的待結算模擬飛。</span>`;
+          return;
+        }
+
+        let totStake = 0, totPay = 0, hits = 0;
+        const settledRaces = new Set();
+        pendingAll.forEach(b => {
+          const rec = map[b.raceId];
+          const ev = evaluateTicket(b, rec.order, rec.divs || {});
+          b.status = "settled";
+          b.resultOrder = rec.order;
+          b.payout = ev.payout;
+          b.net = ev.net;
+          totStake += b.stake;
+          totPay += ev.payout;
+          if (ev.won) hits++;
+          settledRaces.add(b.raceLabel);
+          app.sim.results[b.raceId] = { order: rec.order, divs: rec.divs || {}, time: rec.fetched_at || new Date().toISOString() };
+        });
+        saveSim();
+
+        const net = Math.round((totPay - totStake) * 10) / 10;
+        const shell = document.getElementById("appShell");
+        if (totPay > 0) {
+          SFX.jackpot();
+          const r = e.currentTarget.getBoundingClientRect();
+          burstParticles(r.left + r.width / 2, r.top, net > 0 ? 110 : 50);
+          burstParticles(window.innerWidth * 0.22, window.innerHeight * 0.25, 50);
+          burstParticles(window.innerWidth * 0.78, window.innerHeight * 0.25, 50);
+          spawnFloatingNumber(`+HK$${totPay.toFixed(1)}`, "var(--success)", e.currentTarget);
+          shell.classList.remove("win-shake"); void shell.offsetWidth; shell.classList.add("win-shake");
+          fb.innerHTML = `<span style="color:var(--success);">⚡ 官方賽果自動結算 ${settledRaces.size} 場（${hits}/${pendingAll.length} 注命中）｜總派彩 HK$${totPay.toFixed(1)}｜淨盈虧 ${net >= 0 ? "+" : ""}HK$${net.toFixed(1)}！</span>`;
+        } else {
+          SFX.miss();
+          spawnFloatingNumber(`-HK$${totStake.toFixed(1)}`, "var(--error)", e.currentTarget);
+          fb.innerHTML = `<span style="color:var(--error);">已按官方賽果結算 ${settledRaces.size} 場（0/${pendingAll.length} 注命中）｜損益 -HK$${totStake.toFixed(1)}。</span>`;
+        }
+        applyOfficialToInputs(app.raceId, true);
+        renderAll(true);
+      });
+
+      document.getElementById("btnImportResJson").addEventListener("click", () => {
+        document.getElementById("inpResJsonFile").click();
+      });
+      document.getElementById("inpResJsonFile").addEventListener("change", e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || "{}"));
+            const map = parsed.results && typeof parsed.results === "object" ? parsed.results : parsed;
+            const merged = Object.assign(getOfficialMap(), map);
+            app.loadedOfficial = merged;
+            refreshOfficialBadge();
+            applyOfficialToInputs(app.raceId, true);
+            SFX.lockIn();
+            document.getElementById("settleFeedback").innerHTML =
+              `<span style="color:var(--success);">已成功載入 ${Object.keys(map).length} 場官方賽果！按「⚡ 一鍵自動結算全部官方賽果」即可即時派彩。</span>`;
+          } catch (_) {
+            SFX.miss();
+            document.getElementById("settleFeedback").innerHTML =
+              `<span style="color:var(--error);">JSON 格式無效，請選擇 fetch_results.py 產生的 results_latest.json。</span>`;
+          }
+          e.target.value = "";
+        };
+        reader.readAsText(file);
+      });
+      refreshOfficialBadge();
+      applyOfficialToInputs(app.raceId, true);
+
+      // Header utility controls
+      document.getElementById("inpInitBankroll").addEventListener("change", e => {
+        const v = Math.max(50, Math.round(Number(e.target.value) || 1000));
+        app.sim.initialBankroll = v;
+        saveSim();
+        renderKpis(true);
+      });
+      document.getElementById("btnSoundToggle").addEventListener("click", e => {
+        SFX.enabled = !SFX.enabled;
+        e.currentTarget.textContent = SFX.enabled ? "音效：開" : "音效：關";
+        if (SFX.enabled) SFX.click(740);
+      });
+      document.getElementById("btnExportCsv").addEventListener("click", () => {
+        SFX.click(620);
+        const head = "時間,場次,彩池,組合,注數,本金HK$,賽果,狀態,派彩HK$,淨盈虧HK$\n";
+        const body = app.sim.bets.map(b => [
+          b.time, b.raceLabel, POOL_META[b.pool]?.label || b.pool, `"${b.parsed.display}"`,
+          b.combos, b.stake, b.resultOrder ? b.resultOrder.join("-") : "", b.status === "settled" ? "已結算" : "待結算",
+          b.payout, b.net
+        ].join(",")).join("\n");
+        const blob = new Blob(["\uFEFF" + head + body], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = `hkjc_arcade_ledger_${new Date().toISOString().slice(0,10)}.csv`;
+        a.click(); URL.revokeObjectURL(url);
+      });
+      document.getElementById("btnResetAccount").addEventListener("click", () => {
+        SFX.miss();
+        app.sim = { initialBankroll: Number(document.getElementById("inpInitBankroll").value) || 1000, bets: [], results: {} };
+        saveSim();
+        renderAll(true);
+      });
+
+      // Ledger filter buttons
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          SFX.click(540);
+          app.filter = btn.dataset.filter;
+          document.querySelectorAll(".filter-btn").forEach(b => b.setAttribute("aria-pressed", b.dataset.filter === app.filter));
+          renderLedger();
+        });
+      });
+    }
+
+    // Inline 16x16 Pixel-Art SVG Icons (Pxlkit-inspired, zero external deps)
+    const PX_ICONS = {
+      trophy: `<svg class="px-icon px-icon-lg" viewBox="0 0 16 16" fill="none"><rect x="3" y="2" width="10" height="2" fill="#facc15"/><rect x="2" y="3" width="2" height="4" fill="#f59e0b"/><rect x="12" y="3" width="2" height="4" fill="#f59e0b"/><rect x="4" y="4" width="8" height="5" fill="#facc15"/><rect x="5" y="4" width="2" height="3" fill="#fef08a"/><rect x="5" y="9" width="6" height="2" fill="#f59e0b"/><rect x="7" y="11" width="2" height="2" fill="#d97706"/><rect x="4" y="13" width="8" height="2" fill="#b45309"/></svg>`,
+      coin: `<svg class="px-icon" viewBox="0 0 16 16" fill="none"><rect x="5" y="2" width="6" height="2" fill="#facc15"/><rect x="3" y="4" width="10" height="8" fill="#f59e0b"/><rect x="5" y="4" width="6" height="8" fill="#facc15"/><rect x="6" y="5" width="2" height="2" fill="#fef08a"/><rect x="7" y="5" width="2" height="6" fill="#d97706"/><rect x="5" y="12" width="6" height="2" fill="#b45309"/></svg>`,
+      chip: `<svg class="px-icon" viewBox="0 0 16 16" fill="none"><rect x="4" y="2" width="8" height="12" fill="#a78bfa"/><rect x="2" y="4" width="12" height="8" fill="#a78bfa"/><rect x="4" y="4" width="8" height="8" fill="#7c3aed"/><rect x="6" y="6" width="4" height="4" fill="#ede9fe"/></svg>`,
+      bolt: `<svg class="px-icon" viewBox="0 0 16 16" fill="none"><rect x="7" y="1" width="4" height="3" fill="#facc15"/><rect x="5" y="4" width="5" height="3" fill="#facc15"/><rect x="3" y="7" width="10" height="2" fill="#f59e0b"/><rect x="6" y="9" width="5" height="3" fill="#facc15"/><rect x="5" y="12" width="3" height="3" fill="#f59e0b"/></svg>`,
+      flame: `<svg class="px-icon" viewBox="0 0 16 16" fill="none"><rect x="7" y="1" width="2" height="3" fill="#f97316"/><rect x="5" y="4" width="6" height="3" fill="#f97316"/><rect x="3" y="7" width="10" height="5" fill="#ef4444"/><rect x="5" y="8" width="6" height="5" fill="#facc15"/><rect x="6" y="10" width="4" height="3" fill="#fef08a"/><rect x="5" y="13" width="6" height="2" fill="#f97316"/></svg>`,
+      chart: `<svg class="px-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="2" height="12" fill="var(--muted-foreground)"/><rect x="2" y="12" width="12" height="2" fill="var(--muted-foreground)"/><rect x="5" y="8" width="2" height="4" fill="var(--primary)"/><rect x="8" y="5" width="2" height="7" fill="var(--success)"/><rect x="11" y="3" width="2" height="9" fill="var(--warning)"/></svg>`,
+      ticket: `<svg class="px-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="4" width="12" height="8" fill="currentColor"/><rect x="1" y="6" width="2" height="4" fill="currentColor" opacity="0.5"/><rect x="13" y="6" width="2" height="4" fill="currentColor" opacity="0.5"/><rect x="4" y="6" width="8" height="1" fill="#000" opacity="0.35"/><rect x="4" y="9" width="5" height="1" fill="#000" opacity="0.35"/></svg>`,
+      flag: `<svg class="px-icon" viewBox="0 0 16 16" fill="none"><rect x="3" y="2" width="2" height="13" fill="currentColor"/><rect x="5" y="2" width="3" height="3" fill="#fff"/><rect x="8" y="2" width="3" height="3" fill="#111"/><rect x="11" y="2" width="3" height="3" fill="#fff"/><rect x="5" y="5" width="3" height="3" fill="#111"/><rect x="8" y="5" width="3" height="3" fill="#fff"/><rect x="11" y="5" width="3" height="3" fill="#111"/></svg>`,
+      ledger: `<svg class="px-icon" viewBox="0 0 16 16" fill="none"><rect x="3" y="2" width="10" height="12" fill="var(--primary)"/><rect x="5" y="4" width="6" height="2" fill="#fff"/><rect x="5" y="7" width="6" height="1" fill="#fff"/><rect x="5" y="9" width="6" height="1" fill="#fff"/><rect x="5" y="11" width="4" height="1" fill="#fff"/></svg>`
+    };
+
+    function mountPixelIcons() {
+      const put = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+      put("icoTitle", PX_ICONS.trophy);
+      put("icoBankroll", PX_ICONS.coin);
+      put("icoStatBal", PX_ICONS.coin);
+      put("icoStatPend", PX_ICONS.chip);
+      put("icoStatPnl", PX_ICONS.chart);
+      put("icoStatRoi", PX_ICONS.bolt);
+      put("icoStatHit", PX_ICONS.flame);
+      put("icoTabBet", PX_ICONS.ticket);
+      put("icoTabSettle", PX_ICONS.flag);
+      put("icoChart", PX_ICONS.chart);
+      put("icoLedger", PX_ICONS.ledger);
+    }
+
+    // Boot
+    mountPixelIcons();
+    loadSim();
+    initEvents();
+    renderAll(false);
+  </script>
+
+
+
+<!--THEMEBTN-START--><button id="themeToggleBtn" type="button"></button>
+<script>(function(){var b=document.getElementById("themeToggleBtn"),h=document.documentElement;
+function cur(){return h.classList.contains("theme-light")?"light":"dark";}
+function paint(){b.textContent=cur()==="dark"?"☀️ 淺色":"🌙 深色";}
+b.addEventListener("click",function(){var n=cur()==="dark"?"light":"dark";h.classList.remove("theme-dark","theme-light");h.classList.add("theme-"+n);localStorage.setItem("hkjc_theme",n);paint();});
+paint();})();</script><!--THEMEBTN-END-->
+</body>
+</html>
