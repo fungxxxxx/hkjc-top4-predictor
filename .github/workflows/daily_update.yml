@@ -44,3 +44,15 @@ jobs:
             git commit -m "Auto update HKJC racecard ($(TZ=Asia/Hong_Kong date '+%Y-%m-%d %H:%M HKT'))"
             git push
           fi
+
+      - name: Send daily summary to Telegram
+        env:
+          PYTHONUTF8: '1'
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+            python3 telegram-alert/race_alert.py --send-summary
+          else
+            echo "Telegram secrets not configured, skipping."
+          fi
