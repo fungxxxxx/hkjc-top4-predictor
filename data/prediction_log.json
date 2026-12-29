@@ -6,6 +6,907 @@
   "note": "所有紀錄均為嚴格零未來洩漏（Walk-Forward：只用該賽日之前的歷史數據）實測預測對比官方賽果。",
   "meetings": [
     {
+      "date": "2026-12-29",
+      "venue": "HV",
+      "venue_zh": "跑馬地",
+      "course": "A",
+      "race_count": 9,
+      "races": [
+        {
+          "date": "2026-12-29",
+          "race_no": 1,
+          "name": "第1場 調景嶺讓賽",
+          "venue": "HV",
+          "course": "A",
+          "distance": 1650,
+          "class": "第五班",
+          "class_num": 5,
+          "going": "好地",
+          "conf": 81.7,
+          "is_star": false,
+          "is_c5": true,
+          "is_awt": false,
+          "order": [
+            8,
+            6,
+            2,
+            1
+          ],
+          "order_names": [
+            "銳一",
+            "安定神駒",
+            "無極勇將",
+            "開心五月"
+          ],
+          "win_odds": 2.7,
+          "divs": {
+            "win": 27.0,
+            "qin": 320.0,
+            "f4": 751.0
+          },
+          "v2": {
+            "pred": [
+              8,
+              7,
+              2,
+              6
+            ],
+            "hits": 3,
+            "win_hit": true,
+            "pla_hit": true,
+            "qin_hit": true,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": 17.0,
+            "pla_pnl": 4.0,
+            "qin_pnl": 290.0,
+            "qp_pnl": 138.5,
+            "f4_pnl": -10.0
+          },
+          "hybrid": {
+            "pred": [
+              8,
+              7,
+              2,
+              5
+            ],
+            "hits": 2,
+            "win_hit": true,
+            "pla_hit": true,
+            "qin_hit": false,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": 17.0,
+            "pla_pnl": 4.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": 27.5,
+            "f4_pnl": -10.0
+          },
+          "v1": {
+            "pred": [
+              8,
+              7,
+              10,
+              3
+            ],
+            "hits": 1,
+            "win_hit": true,
+            "pla_hit": true,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": 17.0,
+            "pla_pnl": 4.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "horse_names": {
+            "1": "開心五月",
+            "2": "無極勇將",
+            "3": "健康小馬",
+            "5": "星光快驅",
+            "6": "安定神駒",
+            "7": "獎星",
+            "8": "銳一",
+            "10": "駟跑得"
+          }
+        },
+        {
+          "date": "2026-12-29",
+          "race_no": 2,
+          "name": "第2場 上環讓賽",
+          "venue": "HV",
+          "course": "A",
+          "distance": 1200,
+          "class": "第五班",
+          "class_num": 5,
+          "going": "好地",
+          "conf": 95.0,
+          "is_star": false,
+          "is_c5": true,
+          "is_awt": false,
+          "order": [
+            8,
+            2,
+            12,
+            1
+          ],
+          "order_names": [
+            "雙子美麗",
+            "銳高",
+            "怡昌奇兵",
+            "焦點"
+          ],
+          "win_odds": 5.0,
+          "divs": {
+            "win": 50.0,
+            "qin": 143.5,
+            "f4": 1329.0
+          },
+          "v2": {
+            "pred": [
+              1,
+              9,
+              3,
+              8
+            ],
+            "hits": 2,
+            "win_hit": false,
+            "pla_hit": false,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": -10.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "hybrid": {
+            "pred": [
+              1,
+              9,
+              8,
+              7
+            ],
+            "hits": 2,
+            "win_hit": false,
+            "pla_hit": false,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": -10.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "v1": {
+            "pred": [
+              1,
+              9,
+              6,
+              11
+            ],
+            "hits": 1,
+            "win_hit": false,
+            "pla_hit": false,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": -10.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "horse_names": {
+            "1": "焦點",
+            "2": "銳高",
+            "3": "有盈勇士",
+            "6": "順成之星",
+            "7": "旭能精英",
+            "8": "雙子美麗",
+            "9": "果然僥倖",
+            "11": "迅意",
+            "12": "怡昌奇兵"
+          }
+        },
+        {
+          "date": "2026-12-29",
+          "race_no": 3,
+          "name": "第3場 寶琳讓賽",
+          "venue": "HV",
+          "course": "A",
+          "distance": 1200,
+          "class": "第四班",
+          "class_num": 4,
+          "going": "好地",
+          "conf": 86.9,
+          "is_star": false,
+          "is_c5": false,
+          "is_awt": false,
+          "order": [
+            3,
+            7,
+            9,
+            8
+          ],
+          "order_names": [
+            "沙井之友",
+            "老鼠斑",
+            "昇龍戰駒",
+            "領航多福"
+          ],
+          "win_odds": 8.0,
+          "divs": {
+            "win": 80.5,
+            "qin": 241.0,
+            "f4": 292.0
+          },
+          "v2": {
+            "pred": [
+              8,
+              12,
+              9,
+              3
+            ],
+            "hits": 3,
+            "win_hit": false,
+            "pla_hit": false,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": -10.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "hybrid": {
+            "pred": [
+              8,
+              12,
+              9,
+              7
+            ],
+            "hits": 3,
+            "win_hit": false,
+            "pla_hit": false,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": -10.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "v1": {
+            "pred": [
+              8,
+              12,
+              9,
+              7
+            ],
+            "hits": 3,
+            "win_hit": false,
+            "pla_hit": false,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": -10.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "horse_names": {
+            "3": "沙井之友",
+            "7": "老鼠斑",
+            "8": "領航多福",
+            "9": "昇龍戰駒",
+            "12": "團結戰靈"
+          }
+        },
+        {
+          "date": "2026-12-29",
+          "race_no": 4,
+          "name": "第4場 筲箕灣讓賽",
+          "venue": "HV",
+          "course": "A",
+          "distance": 1650,
+          "class": "第四班",
+          "class_num": 4,
+          "going": "好地",
+          "conf": 95.0,
+          "is_star": true,
+          "is_c5": false,
+          "is_awt": false,
+          "order": [
+            6,
+            5,
+            4,
+            12
+          ],
+          "order_names": [
+            "知道穩勝",
+            "鵲橋飛昇",
+            "勤德天下",
+            "精彩勇將"
+          ],
+          "win_odds": 3.2,
+          "divs": {
+            "win": 32.0,
+            "qin": 396.5,
+            "f4": 2342.0
+          },
+          "v2": {
+            "pred": [
+              8,
+              4,
+              9,
+              6
+            ],
+            "hits": 2,
+            "win_hit": false,
+            "pla_hit": false,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": -10.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "hybrid": {
+            "pred": [
+              4,
+              8,
+              6,
+              9
+            ],
+            "hits": 2,
+            "win_hit": false,
+            "pla_hit": true,
+            "qin_hit": false,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": 4.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -5.0,
+            "f4_pnl": -10.0
+          },
+          "v1": {
+            "pred": [
+              4,
+              9,
+              8,
+              6
+            ],
+            "hits": 2,
+            "win_hit": false,
+            "pla_hit": true,
+            "qin_hit": false,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": 4.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -5.0,
+            "f4_pnl": -10.0
+          },
+          "horse_names": {
+            "4": "勤德天下",
+            "5": "鵲橋飛昇",
+            "6": "知道穩勝",
+            "8": "金駒永騰",
+            "9": "同心",
+            "12": "精彩勇將"
+          }
+        },
+        {
+          "date": "2026-12-29",
+          "race_no": 5,
+          "name": "第5場 北角讓賽",
+          "venue": "HV",
+          "course": "A",
+          "distance": 1000,
+          "class": "第四班",
+          "class_num": 4,
+          "going": "好地",
+          "conf": 87.8,
+          "is_star": false,
+          "is_c5": false,
+          "is_awt": false,
+          "order": [
+            2,
+            8,
+            6,
+            7
+          ],
+          "order_names": [
+            "鄉村威龍",
+            "路路勁",
+            "凝聚美麗",
+            "友駿同心"
+          ],
+          "win_odds": 4.6,
+          "divs": {
+            "win": 46.0,
+            "qin": 146.0,
+            "f4": 1154.0
+          },
+          "v2": {
+            "pred": [
+              2,
+              5,
+              8,
+              11
+            ],
+            "hits": 2,
+            "win_hit": true,
+            "pla_hit": true,
+            "qin_hit": true,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": 36.0,
+            "pla_pnl": 7.5,
+            "qin_pnl": 116.0,
+            "qp_pnl": 23.0,
+            "f4_pnl": -10.0
+          },
+          "hybrid": {
+            "pred": [
+              2,
+              5,
+              1,
+              11
+            ],
+            "hits": 1,
+            "win_hit": true,
+            "pla_hit": true,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": 36.0,
+            "pla_pnl": 7.5,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "v1": {
+            "pred": [
+              2,
+              5,
+              11,
+              3
+            ],
+            "hits": 1,
+            "win_hit": true,
+            "pla_hit": true,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": 36.0,
+            "pla_pnl": 7.5,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "horse_names": {
+            "1": "星球勇士",
+            "2": "鄉村威龍",
+            "3": "超強六十",
+            "5": "飛來閃耀",
+            "6": "凝聚美麗",
+            "7": "友駿同心",
+            "8": "路路勁",
+            "11": "馬運高"
+          }
+        },
+        {
+          "date": "2026-12-29",
+          "race_no": 6,
+          "name": "第6場 寶琳讓賽",
+          "venue": "HV",
+          "course": "A",
+          "distance": 1200,
+          "class": "第四班",
+          "class_num": 4,
+          "going": "好地",
+          "conf": 95.0,
+          "is_star": true,
+          "is_c5": false,
+          "is_awt": false,
+          "order": [
+            7,
+            3,
+            12,
+            6
+          ],
+          "order_names": [
+            "駿驃第一",
+            "環球英雄",
+            "勝多多",
+            "鴻圖新星"
+          ],
+          "win_odds": 14.0,
+          "divs": {
+            "win": 149.5,
+            "qin": 820.5,
+            "f4": 8047.0
+          },
+          "v2": {
+            "pred": [
+              2,
+              8,
+              3,
+              5
+            ],
+            "hits": 1,
+            "win_hit": false,
+            "pla_hit": false,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": -10.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "hybrid": {
+            "pred": [
+              2,
+              8,
+              3,
+              5
+            ],
+            "hits": 1,
+            "win_hit": false,
+            "pla_hit": false,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": -10.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "v1": {
+            "pred": [
+              8,
+              2,
+              3,
+              11
+            ],
+            "hits": 1,
+            "win_hit": false,
+            "pla_hit": false,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": -10.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "horse_names": {
+            "2": "靖哥哥",
+            "3": "環球英雄",
+            "5": "智勝一籌",
+            "6": "鴻圖新星",
+            "7": "駿驃第一",
+            "8": "領袖勁力",
+            "11": "歷勝",
+            "12": "勝多多"
+          }
+        },
+        {
+          "date": "2026-12-29",
+          "race_no": 7,
+          "name": "第7場 堅尼地城讓賽",
+          "venue": "HV",
+          "course": "A",
+          "distance": 1650,
+          "class": "第三班",
+          "class_num": 3,
+          "going": "好地",
+          "conf": 95.0,
+          "is_star": true,
+          "is_c5": false,
+          "is_awt": false,
+          "order": [
+            7,
+            10,
+            8,
+            9
+          ],
+          "order_names": [
+            "金錢遊戲",
+            "紫辰之星",
+            "天時威威",
+            "勁進駒"
+          ],
+          "win_odds": 2.8,
+          "divs": {
+            "win": 28.0,
+            "qin": 159.0,
+            "f4": 2284.0
+          },
+          "v2": {
+            "pred": [
+              7,
+              3,
+              2,
+              5
+            ],
+            "hits": 1,
+            "win_hit": true,
+            "pla_hit": true,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": 18.0,
+            "pla_pnl": 3.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "hybrid": {
+            "pred": [
+              7,
+              3,
+              5,
+              2
+            ],
+            "hits": 1,
+            "win_hit": true,
+            "pla_hit": true,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": 18.0,
+            "pla_pnl": 3.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "v1": {
+            "pred": [
+              7,
+              3,
+              5,
+              10
+            ],
+            "hits": 2,
+            "win_hit": true,
+            "pla_hit": true,
+            "qin_hit": true,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": 18.0,
+            "pla_pnl": 3.0,
+            "qin_pnl": 129.0,
+            "qp_pnl": 29.5,
+            "f4_pnl": -10.0
+          },
+          "horse_names": {
+            "2": "中國心",
+            "3": "風將",
+            "5": "細水長流",
+            "7": "金錢遊戲",
+            "8": "天時威威",
+            "9": "勁進駒",
+            "10": "紫辰之星"
+          }
+        },
+        {
+          "date": "2026-12-29",
+          "race_no": 8,
+          "name": "第8場 柴灣讓賽",
+          "venue": "HV",
+          "course": "A",
+          "distance": 1200,
+          "class": "第三班",
+          "class_num": 3,
+          "going": "好地",
+          "conf": 95.0,
+          "is_star": false,
+          "is_c5": false,
+          "is_awt": false,
+          "order": [
+            5,
+            1,
+            10,
+            2
+          ],
+          "order_names": [
+            "何方來聲",
+            "俏眼光",
+            "創寶駒",
+            "馬達"
+          ],
+          "win_odds": 1.6,
+          "divs": {
+            "win": 16.5,
+            "qin": 100.0,
+            "f4": 918.0
+          },
+          "v2": {
+            "pred": [
+              5,
+              10,
+              6,
+              1
+            ],
+            "hits": 3,
+            "win_hit": true,
+            "pla_hit": true,
+            "qin_hit": true,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": 6.5,
+            "pla_pnl": 1.0,
+            "qin_pnl": 70.0,
+            "qp_pnl": 34.5,
+            "f4_pnl": -10.0
+          },
+          "hybrid": {
+            "pred": [
+              5,
+              10,
+              6,
+              1
+            ],
+            "hits": 3,
+            "win_hit": true,
+            "pla_hit": true,
+            "qin_hit": true,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": 6.5,
+            "pla_pnl": 1.0,
+            "qin_pnl": 70.0,
+            "qp_pnl": 34.5,
+            "f4_pnl": -10.0
+          },
+          "v1": {
+            "pred": [
+              5,
+              10,
+              6,
+              11
+            ],
+            "hits": 2,
+            "win_hit": true,
+            "pla_hit": true,
+            "qin_hit": false,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": 6.5,
+            "pla_pnl": 1.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -7.0,
+            "f4_pnl": -10.0
+          },
+          "horse_names": {
+            "1": "俏眼光",
+            "2": "馬達",
+            "5": "何方來聲",
+            "6": "輝灑自如",
+            "10": "創寶駒",
+            "11": "黃金大亨"
+          }
+        },
+        {
+          "date": "2026-12-29",
+          "race_no": 9,
+          "name": "第9場 柴灣讓賽",
+          "venue": "HV",
+          "course": "A",
+          "distance": 1200,
+          "class": "第三班",
+          "class_num": 3,
+          "going": "好地",
+          "conf": 95.0,
+          "is_star": false,
+          "is_c5": false,
+          "is_awt": false,
+          "order": [
+            10,
+            8,
+            5,
+            6
+          ],
+          "order_names": [
+            "贏完又贏",
+            "傑出雷霆",
+            "耀寶",
+            "高士威勁"
+          ],
+          "win_odds": 6.2,
+          "divs": {
+            "win": 62.5,
+            "qin": 124.0,
+            "f4": 1269.0
+          },
+          "v2": {
+            "pred": [
+              8,
+              1,
+              4,
+              3
+            ],
+            "hits": 1,
+            "win_hit": false,
+            "pla_hit": true,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": 5.5,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "hybrid": {
+            "pred": [
+              8,
+              1,
+              4,
+              10
+            ],
+            "hits": 2,
+            "win_hit": false,
+            "pla_hit": true,
+            "qin_hit": true,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": 5.5,
+            "qin_pnl": 94.0,
+            "qp_pnl": 19.0,
+            "f4_pnl": -10.0
+          },
+          "v1": {
+            "pred": [
+              10,
+              1,
+              8,
+              5
+            ],
+            "hits": 3,
+            "win_hit": true,
+            "pla_hit": true,
+            "qin_hit": true,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": 52.5,
+            "pla_pnl": 12.5,
+            "qin_pnl": 94.0,
+            "qp_pnl": 106.5,
+            "f4_pnl": -10.0
+          },
+          "horse_names": {
+            "1": "加州本事",
+            "3": "福星小子",
+            "4": "雪毽神駒",
+            "5": "耀寶",
+            "6": "高士威勁",
+            "8": "傑出雷霆",
+            "10": "贏完又贏"
+          }
+        }
+      ]
+    },
+    {
       "date": "2026-12-26",
       "venue": "ST",
       "venue_zh": "沙田",
