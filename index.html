@@ -162,6 +162,7 @@ html, body { background-color: var(--background); color: var(--foreground); }
       <button type="button" class="hkjc-hub-tab" data-hub="arcade" role="tab" aria-selected="false">🕹️ 模擬落注終端</button>
       <button type="button" class="hkjc-hub-tab" data-hub="triple_trio" role="tab" aria-selected="false">🎯 三T 值博計算</button>
       <button type="button" class="hkjc-hub-tab" data-hub="game3d" role="tab" aria-selected="false">🎮 3D 跑馬遊戲</button>
+      <button type="button" class="hkjc-hub-tab" data-hub="marksix" role="tab" aria-selected="false">🎱 六合彩預測</button>
     </div>
     <a id="hkjc-hub-ext" class="hkjc-hub-ext" href="#" target="_blank" rel="noopener">↗ 新分頁</a>
   </header>
@@ -3484,6 +3485,11 @@ html, body { background-color: var(--background); color: var(--foreground); }
       <iframe id="hub-frame-game3d" title="Three.js 3D 跑馬模擬遊戲" data-src="./hkjc_3d_racing_game.html" loading="lazy"></iframe>
     </div>
   </div>
+  <div id="hub-panel-marksix" class="hub-panel is-hidden">
+    <div class="hub-iframe-wrap">
+      <iframe id="hub-frame-marksix" title="六合彩預測 (Mark Six Predictor)" data-src="https://fungxxxxx.github.io/marksix-predictor/" loading="lazy"></iframe>
+    </div>
+  </div>
 
   <script id="hkjc-hub-script">
     (function () {
@@ -3491,7 +3497,8 @@ html, body { background-color: var(--background); color: var(--foreground); }
         predictor: { panel: "hub-panel-predictor", frame: null, url: null },
         arcade: { panel: "hub-panel-arcade", frame: "hub-frame-arcade", url: "./hkjc_arcade_betslip.html" },
         triple_trio: { panel: "hub-panel-triple_trio", frame: "hub-frame-triple_trio", url: "./hkjc_triple_trio_ev.html" },
-        game3d: { panel: "hub-panel-game3d", frame: "hub-frame-game3d", url: "./hkjc_3d_racing_game.html" }
+        game3d: { panel: "hub-panel-game3d", frame: "hub-frame-game3d", url: "./hkjc_3d_racing_game.html" },
+        marksix: { panel: "hub-panel-marksix", frame: "hub-frame-marksix", url: "https://fungxxxxx.github.io/marksix-predictor/" }
       };
       const extLink = document.getElementById("hkjc-hub-ext");
       const tabs = Array.from(document.querySelectorAll(".hkjc-hub-tab"));
