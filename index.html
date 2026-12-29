@@ -2002,9 +2002,11 @@ html, body { background-color: var(--background); color: var(--foreground); }
         const restAvg = rr.rankings.slice(4, 8).reduce((a, x) => a + x.composite, 0) / Math.max(1, rr.rankings.slice(4, 8).length);
         const gap = Math.max(0, top4Avg - restAvg);
         const conf = calcRaceConfidence(rc, rr.rankings);
-        return { rc, rr, top1, gap, conf };
+        const clsText = String(rc.className || rc.class || "");
+        const isC5 = clsText.includes("五班") || clsText.includes("新馬");
+        return { rc, rr, top1, gap, conf, isC5 };
       });
-      allRaceSummaries.sort((a, b) => b.conf - a.conf);
+      allRaceSummaries.sort((a, b) => (Number(a.isC5) - Number(b.isC5)) || (b.conf - a.conf));
 
       // Allocate budget smartly: for <= $120 concentrate in Top 1-2 races (60%/40% or 100% if gap large), else Top 2-3
       const allocMap = {};
@@ -2306,9 +2308,11 @@ html, body { background-color: var(--background); color: var(--foreground); }
         const restAvg = rest.length ? rest.reduce((a, x) => a + x.composite, 0) / rest.length : top4Avg - 4;
         const gap = Math.max(0, top4Avg - restAvg);
         const conf = calcRaceConfidence(rc, r);
-        return { rc, rr, r, top1, gap, conf };
+        const clsText = String(rc.className || rc.class || "");
+        const isC5 = clsText.includes("五班") || clsText.includes("新馬");
+        return { rc, rr, r, top1, gap, conf, isC5 };
       });
-      summaries.sort((a, b) => b.conf - a.conf);
+      summaries.sort((a, b) => (Number(a.isC5) - Number(b.isC5)) || (b.conf - a.conf));
 
       // Budget split across top 2 (or top 3 if budget > 120)
       const alloc = {};
@@ -3124,8 +3128,10 @@ html, body { background-color: var(--background); color: var(--foreground); }
           const r = rr.rankings;
           const top4Avg = r.slice(0,4).reduce((a,x)=>a+x.composite,0)/4;
           const restAvg = r.slice(4,8).reduce((a,x)=>a+x.composite,0)/Math.max(1,r.slice(4,8).length);
-          return { rc, r, conf: calcRaceConfidence(rc, r) };
-        }).sort((a,b)=>b.conf - a.conf);
+          const clsText = String(rc.className || rc.class || "");
+          const isC5 = clsText.includes("五班") || clsText.includes("新馬");
+          return { rc, r, conf: calcRaceConfidence(rc, r), isC5 };
+        }).sort((a,b)=>(Number(a.isC5)-Number(b.isC5)) || (b.conf - a.conf));
         const s1 = sums[0], s2 = sums[1];
         const l1 = s1.r.slice(1,4).map(h=>h.no).join(",");
         const l2 = s2.r.slice(1,4).map(h=>h.no).join(",");
