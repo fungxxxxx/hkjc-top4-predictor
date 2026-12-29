@@ -501,29 +501,34 @@ def fetch_full_meeting(date_arg: Optional[str], venue_arg: Optional[str]) -> Dic
     print(f"[1/4] 正在連線馬會排位表：{first_url}")
     html1 = fetch_html(first_url)
 
-    # Discover all race URLs on the meeting
+    # Discover all race URLs on the meeting (including explicit RaceNo=1 in case bare URL points to a later live race!)
     found_links = re.findall(r'href="(\?racedate=[^"]*RaceNo=(\d+)[^"]*)"', html1, re.I)
-    race_urls: Dict[int, str] = {1: first_url}
+    race_urls: Dict[int, str] = {}
     for rel, rno_s in found_links:
         rno = int(rno_s)
-        if rno >= 2 and rno not in race_urls:
+        if rno >= 1 and rno not in race_urls:
             race_urls[rno] = HKJC_RACECARD_URL + html_lib.unescape(rel)
+
+    # Fallback if RaceNo=1 link wasn't present explicitly (e.g. only Race 1 exists or HKJC omitted self-link)
+    if 1 not in race_urls:
+        race_urls[1] = first_url
 
     race_nos = sorted(race_urls.keys())
     print(f"      偵測到共 {len(race_nos)} 場賽事：{race_nos}")
 
-    races: List[Dict[str, Any]] = []
+    races_by_no: Dict[int, Dict[str, Any]] = {}
     for rno in race_nos:
-        page_html = html1 if rno == 1 else fetch_html(race_urls[rno])
-        if rno > 1:
+        page_html = html1 if (race_urls[rno] == first_url) else fetch_html(race_urls[rno])
+        if race_urls[rno] != first_url:
             time.sleep(0.18)
         rc = parse_race_page(page_html, rno, known_styles)
         if rc:
-            races.append(rc)
+            races_by_no[int(rc["race_no"])] = rc
             print(f"      ✓ {rc['name']} ({rc['venue']} {rc['course']} {rc['distance']}m · {len(rc['horses'])} 匹馬)")
         else:
             print(f"      ! 第 {rno} 場未找到有效馬匹排位，略過")
 
+    races: List[Dict[str, Any]] = [races_by_no[k] for k in sorted(races_by_no.keys())]
     if not races:
         raise RuntimeError("未能從馬會排位表抓到任何賽事，可能當日未公布排位或網頁結構有變。")
 
@@ -878,6 +883,10 @@ def main() -> None:
     n_enriched = enrich_dataset_from_history(dataset)
     if n_enriched > 0:
         print(f"      ✓ 已由歷史賽果庫自動補齊 {n_enriched} 匹馬的真實輸馬位、同程前4率與沿途走位風格（零未來洩漏）")
+
+    # Always deduplicate & sort races ascending by race_no so UI tabs never scramble
+    by_no = {int(r["race_no"]): r for r in dataset.get("races", [])}
+    dataset["races"] = [by_no[k] for k in sorted(by_no.keys())]
 
     print(f"[3/4] 正在執行無賠率模型 v2.1 計算（{len(dataset['races'])} 場 · 風向 {args.wind_dir} {args.wind_speed:.0f} km/h）...")
     arcade_races = compute_arcade_races(dataset, args.wind_dir, args.wind_speed)
