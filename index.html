@@ -237,6 +237,7 @@ html, body { background-color: var(--background); color: var(--foreground); }
     <div class="hkjc-hub-brand">🏇 HKJC 分析中心</div>
     <div class="hkjc-hub-tabs" role="tablist">
       <button type="button" class="hkjc-hub-tab is-active" data-hub="predictor" role="tab" aria-selected="true">📊 頭4名預測</button>
+      <button type="button" class="hkjc-hub-tab" data-hub="history" role="tab" aria-selected="false">📒 預測戰績</button>
       <button type="button" class="hkjc-hub-tab" data-hub="arcade" role="tab" aria-selected="false">🕹️ 模擬落注終端</button>
       <button type="button" class="hkjc-hub-tab" data-hub="triple_trio" role="tab" aria-selected="false">🎯 三T 值博計算</button>
       <button type="button" class="hkjc-hub-tab" data-hub="game3d" role="tab" aria-selected="false">🎮 3D 跑馬遊戲</button>
@@ -3549,6 +3550,11 @@ html, body { background-color: var(--background); color: var(--foreground); }
   </script>
   </div><!-- /#hub-panel-predictor -->
 
+  <div id="hub-panel-history" class="hub-panel is-hidden">
+    <div class="hub-iframe-wrap">
+      <iframe id="hub-frame-history" title="預測戰績紀錄" data-src="./prediction_log.html" loading="lazy"></iframe>
+    </div>
+  </div>
   <div id="hub-panel-arcade" class="hub-panel is-hidden">
     <div class="hub-iframe-wrap">
       <iframe id="hub-frame-arcade" title="8-bit 模擬落注終端" data-src="./hkjc_arcade_betslip.html" loading="lazy"></iframe>
@@ -3574,6 +3580,7 @@ html, body { background-color: var(--background); color: var(--foreground); }
     (function () {
       const HUB_MAP = {
         predictor: { panel: "hub-panel-predictor", frame: null, url: null },
+        history: { panel: "hub-panel-history", frame: "hub-frame-history", url: "./prediction_log.html" },
         arcade: { panel: "hub-panel-arcade", frame: "hub-frame-arcade", url: "./hkjc_arcade_betslip.html" },
         triple_trio: { panel: "hub-panel-triple_trio", frame: "hub-frame-triple_trio", url: "./hkjc_triple_trio_ev.html" },
         game3d: { panel: "hub-panel-game3d", frame: "hub-frame-game3d", url: "./hkjc_3d_racing_game.html" },
