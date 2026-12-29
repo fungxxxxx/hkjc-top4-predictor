@@ -48,10 +48,10 @@ def calc_conf_v2(rc: Dict[str, Any], ranked: List[tuple]) -> float:
     cn = int(rc.get("class_num", 3))
     cls_pen = 10.0 if cn >= 5 else (3.0 if cn == 4 else 0.0)
     awt_pen = 5.0 if str(rc.get("venue") or "").upper() == "AWT" else 0.0
-    dist_pen = 3.5 if 1400 <= int(rc.get("distance", 1200)) <= 1650 else 0.0
+    dist_pen = 3.0 if 1400 <= int(rc.get("distance", 1200)) <= 1650 else 0.0
     n_debut = sum(1 for f in rc.get("features", []) if f.get("n_past", 0) == 0)
     debut_pen = min(8.0, n_debut * 1.5)
-    return round(max(35.0, min(95.0, 48.0 + sep * 2.8 + top1_gap * 1.1 - cls_pen - awt_pen - dist_pen - debut_pen)), 1)
+    return round(max(25.0, min(98.0, 34.0 + sep * 1.65 + top1_gap * 0.90 - cls_pen - awt_pen - dist_pen - debut_pen)), 1)
 
 
 def eval_mode(top4: List[int], order: List[int], divs: Dict[str, float]) -> Dict[str, Any]:

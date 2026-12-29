@@ -210,6 +210,7 @@
 
 
 
+
 <!--THEME-START--><style id="standalone-theme">
 :root, html.theme-dark {
   color-scheme: dark;
@@ -1247,11 +1248,11 @@ html, body { background-color: var(--background); color: var(--foreground); }
       const clsPen = (clsStr.includes("五班") || clsStr.includes("新馬")) ? 10.0 : (clsStr.includes("四班") ? 3.0 : 0.0);
       const awtPen = String(rc.venue || "").toUpperCase() === "AWT" ? 5.0 : 0.0;
       const dist = Number(rc.distance || 1200);
-      const distPen = (dist >= 1400 && dist <= 1650) ? 3.5 : 0.0;
+      const distPen = (dist >= 1400 && dist <= 1650) ? 3.0 : 0.0;
       const nDebut = (rc.horses || []).filter(h => !Array.isArray(h.recent6) || h.recent6.length === 0).length;
       const debutPen = Math.min(8.0, nDebut * 1.5);
-      const conf = 48.0 + sep * 2.8 + top1Gap * 1.1 - clsPen - awtPen - distPen - debutPen;
-      return Math.round(Math.max(35.0, Math.min(95.0, conf)) * 10) / 10;
+      const conf = 34.0 + sep * 1.65 + top1Gap * 0.90 - clsPen - awtPen - distPen - debutPen;
+      return Math.round(Math.max(25.0, Math.min(98.0, conf)) * 10) / 10;
     }
 
     // =========================================================================
@@ -3791,6 +3792,7 @@ html, body { background-color: var(--background); color: var(--foreground); }
       document.getElementById("btnTrigMarkSix").addEventListener("click", () => trigger(["marksix"]));
     })();
   </script>
+
 
 
 
