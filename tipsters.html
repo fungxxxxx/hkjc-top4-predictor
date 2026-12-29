@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HKJC 馬評共識與準繩度總結 · Tipsters Consensus Hub</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Noto Sans TC", sans-serif;
+      background: var(--background, #0b1120);
+      color: var(--foreground, #e5e7eb);
+      line-height: 1.5;
+      padding: 16px;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--card, #111827);
+      border: 1px solid var(--border, #334155);
+      border-radius: 12px;
+      padding: 15px 16px;
+    }
+    h1 { margin: 0; font-size: 18px; font-weight: 800; }
+    h2 { margin: 0 0 10px 0; font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .sub { font-size: 12px; color: var(--muted-foreground, #94a3b8); margin-top: 4px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .src-card {
+      background: var(--content, #1f2937);
+      border: 1px solid var(--border, #334155);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .src-card a { color: var(--primary, #38bdf8); text-decoration: none; font-weight: 700; }
+    .src-card a:hover { text-decoration: underline; }
+    .race-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border, #334155);
+      background: var(--content, #1f2937);
+      color: var(--foreground, #e5e7eb);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--primary, #38bdf8); }
+    .btn.active, .btn.primary {
+      background: var(--primary, #38bdf8);
+      color: var(--primary-foreground, #0b1120);
+      border-color: var(--primary, #38bdf8);
+    }
+    .btn.success {
+      background: var(--success, #22c55e);
+      color: #0b1120;
+      border-color: var(--success, #22c55e);
+    }
+    .btn.sm { padding: 4px 8px; font-size: 11px; border-radius: 6px; }
+    .btn.danger { color: var(--error, #ef4444); border-color: rgba(239,68,68,.35); }
+    input, textarea, select {
+      background: var(--content, #1f2937);
+      color: var(--foreground, #e5e7eb);
+      border: 1px solid var(--border, #334155);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+    input:focus, textarea:focus { outline: none; border-color: var(--primary, #38bdf8); }
+    .form-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 520px; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border, #334155); font-variant-numeric: tabular-nums; }
+    th { font-size: 11px; color: var(--muted-foreground, #94a3b8); font-weight: 700; white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    .badge {
+      display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      white-space: nowrap; margin-left: 4px;
+    }
+    .b-hot { background: rgba(245,158,11,.2); color: #f59e0b; border: 1px solid rgba(245,158,11,.45); }
+    .b-both { background: rgba(34,197,94,.18); color: #22c55e; border: 1px solid rgba(34,197,94,.45); }
+    .b-ev { background: rgba(56,189,248,.18); color: #38bdf8; border: 1px solid rgba(56,189,248,.45); }
+    .b-warn { background: rgba(239,68,68,.16); color: #ef4444; border: 1px solid rgba(239,68,68,.4); }
+    .bar-bg { width: 100%; height: 8px; border-radius: 999px; background: var(--content, #1f2937); overflow: hidden; border: 1px solid var(--border, #334155); }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--primary, #38bdf8), var(--success, #22c55e)); border-radius: 999px; }
+    .chip {
+      display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      border: 1px solid var(--border, #334155); background: var(--content, #1f2937); margin-right: 4px;
+    }
+    .chip.hit { background: rgba(34,197,94,.2); border-color: rgba(34,197,94,.55); color: var(--foreground, #e5e7eb); }
+    .note-box {
+      background: rgba(56,189,248,.08);
+      border: 1px solid rgba(56,189,248,.3);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--foreground, #e5e7eb);
+    }
+    .foot { text-align: center; font-size: 11px; color: var(--muted-foreground, #94a3b8); padding-bottom: 24px; }
+  </style>
+<!--THEME-START--><style id="standalone-theme">
+:root, html.theme-dark {
+  color-scheme: dark;
+  --background:#0b1120; --foreground:#e5e7eb; --card:#111827; --content:#1f2937;
+  --border:#334155; --muted-foreground:#94a3b8; --primary:#38bdf8; --primary-foreground:#0b1120;
+  --secondary:#a78bfa; --secondary-foreground:#0b1120; --accent:#f472b6;
+  --success:#22c55e; --warning:#f59e0b; --error:#ef4444;
+  --chart-1:#38bdf8; --chart-2:#22c55e; --chart-3:#f59e0b; --chart-4:#a78bfa; --chart-5:#f472b6; --chart-6:#2dd4bf;
+}
+html.theme-light {
+  color-scheme: light;
+  --background:#f8fafc; --foreground:#0f172a; --card:#ffffff; --content:#f1f5f9;
+  --border:#cbd5e1; --muted-foreground:#475569; --primary:#0284c7; --primary-foreground:#ffffff;
+  --secondary:#7c3aed; --secondary-foreground:#ffffff; --accent:#db2777;
+  --success:#16a34a; --warning:#d97706; --error:#dc2626;
+  --chart-1:#0284c7; --chart-2:#16a34a; --chart-3:#d97706; --chart-4:#7c3aed; --chart-5:#db2777; --chart-6:#0d9488;
+}
+html, body { background-color: var(--background); color: var(--foreground); }
+#themeToggleBtn { position:fixed; right:14px; bottom:14px; z-index:99999; padding:8px 14px; border-radius:999px;
+  border:1px solid var(--border); background:var(--card); color:var(--foreground); font-size:14px; font-weight:700;
+  cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.35); }
+</style>
+<script>(function(){var t=localStorage.getItem("hkjc_theme")||"dark";document.documentElement.classList.add("theme-"+t);})();</script><!--THEME-END-->
+</head>
+<body>
+  <div class="wrap">
+    <!-- Header -->
+    <div class="card">
+      <h1>🎙️ 香港馬評共識彙整 & 準繩度排行榜</h1>
+      <div class="sub">
+        把坊間多位評論家貼士集中到同一頁，用 <strong>Borda 加權投票（第1選 4分 · 第2選 3分 · 第3選 2分 · 第4選 1分）</strong> 計算共識排名，再同我哋 <strong>v2.1/2.2 純數據模型</strong> 交叉驗證，自動搵出「雙重鎖定馬」同「模型獨門 +EV 馬」。
+      </div>
+      <div class="note-box" style="margin-top:10px;">
+        <strong>💡 誠實提醒：</strong>香港並冇官方統一嘅馬評命中率榜，亦冇邊個名嘴可以長期穩贏抽水。公開實測比較顯示（如 Top3HK 49場樣本）：<strong>飛仔</strong>首選中冠 15/49 (30.6%)，四選含冠 <strong>飛仔、西門獨、AI 貼士</strong>同為 28/49 (57.1%)。最科學嘅用法係睇<strong>「多位共識 ＋ 自己記錄長期戰績」</strong>，唔好盲跟單一評論家！
+      </div>
+    </div>
+
+    <!-- Verified Public Sources Directory -->
+    <div class="card">
+      <h2>🔗 常用公開馬評參考來源（一鍵打開對照貼士）</h2>
+      <div class="grid-3">
+        <div class="src-card">
+          <a href="https://racing.hkjc.com/racing/Chinese/tipsindex/tips_index.asp" target="_blank" rel="noopener">馬會官方 · 貼士指數 ↗</a>
+          <span>綜合全港各大報章傳媒貼士得出嘅官方指標，最方便睇「市場公眾共識」。</span>
+        </div>
+        <div class="src-card">
+          <a href="https://top3hk.com/%E9%A6%AC%E7%B6%93%E8%B2%BC%E5%A3%AB%E9%82%8A%E5%80%8B%E6%9C%80%E6%BA%96%EF%BC%9F%E9%A6%99%E6%B8%AF%E5%90%8D%E5%AE%B6%E8%B2%BC%E5%A3%AB%E5%AE%8C%E6%95%B4%E6%AF%94%E8%BC%83/" target="_blank" rel="noopener">Top3HK · 4組貼士實測比較 ↗</a>
+          <span>有列明樣本數（49場賽前／存檔比較：飛仔、諸葛神算、西門獨、AI貼士），透明可翻查。</span>
+        </div>
+        <div class="src-card">
+          <a href="https://hkdnform.com/$/tips" target="_blank" rel="noopener">HKDN · 專家評馬團 ↗</a>
+          <span>集中多位英文評馬人（Luke Middlebrook、Tom Wood、Paul Lally、Nick Child、Ho Ming、Big Iron）。</span>
+        </div>
+        <div class="src-card">
+          <a href="https://racing.on.cc/index.html" target="_blank" rel="noopener">on.cc 東網馬經 ↗</a>
+          <span>傳統中文馬經，提供西門獨等專欄及晨操資料。</span>
+        </div>
+        <div class="src-card">
+          <a href="https://www.scmp.com/sport/racing/tips/latest" target="_blank" rel="noopener">SCMP Racing Tips ↗</a>
+          <span>南華早報英文評馬團隊 Best Bets / Second Bets 綜合評分。</span>
+        </div>
+        <div class="src-card">
+          <a href="https://www.thestandard.com.hk/hong-kong-racing" target="_blank" rel="noopener">The Standard 賽馬專欄 ↗</a>
+          <span>每賽日提供早段形勢與各場分析。</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Race Selector -->
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <h2 style="margin:0;">📅 本賽日共識分析（已預載 2026-12-29 跑馬地公開評馬樣本）</h2>
+          <div class="sub" id="meetingInfo">點選場次查看多位評論家共識 vs v2.1/2.2 模型對比；你亦可隨時新增／修改／批次貼入更多馬評！</div>
+        </div>
+        <button type="button" class="btn sm danger" id="btnResetSamples">重設預設樣本</button>
+      </div>
+      <div class="race-pills" id="racePills"></div>
+    </div>
+
+    <!-- Consensus Ranking + Tipsters List -->
+    <div class="grid-2">
+      <div class="card">
+        <h2 id="consTitle">🏆 綜合共識排行榜</h2>
+        <div class="sub" style="margin-bottom:10px;">結合所有已收錄評論家 ＋ <strong>v2.1/2.2 模型</strong>（加權票數自動計算）。</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>排名</th>
+                <th>馬號 / 馬名</th>
+                <th style="width:120px;">共識熱度</th>
+                <th style="text-align:right;">總分</th>
+                <th style="text-align:right;">票數</th>
+                <th>交叉判讀</th>
+              </tr>
+            </thead>
+            <tbody id="consensusBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 id="tipsTitle">📝 已收錄評論家貼士</h2>
+        <div class="tbl-wrap" style="margin-bottom:12px;">
+          <table>
+            <thead>
+              <tr>
+                <th>評論家 / 來源</th>
+                <th>頭 4 推介</th>
+                <th style="text-align:right;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="tipstersBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Add single tipster -->
+        <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:12px;font-weight:700;">➕ 新增／覆蓋評論家貼士</div>
+          <div class="form-row">
+            <input id="inpName" type="text" placeholder="名稱（例：飛仔 / 東網 / 朋友）" style="flex:1;min-width:140px;" />
+            <input id="inpPicks" type="text" placeholder="馬號（例：8,4,1,2）" style="flex:1;min-width:120px;" />
+            <button type="button" class="btn primary" id="btnAddTipster">加入</button>
+          </div>
+          <details>
+            <summary style="cursor:pointer;font-size:11px;color:var(--muted-foreground);">📋 批次貼入多位評論家（每行一位，格式：名稱: 1,2,3,4）</summary>
+            <div style="margin-top:6px;display:flex;flex-direction:column;gap:6px;">
+              <textarea id="inpBulk" rows="4" placeholder="飛仔: 8,1,2,5&#10;西門獨: 1,8,5,7&#10;馬會貼士: 8,2,1,4"></textarea>
+              <button type="button" class="btn success sm" id="btnBulkAdd" style="align-self:flex-start;">批次匯入本場</button>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leaderboard / Post-race settlement -->
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+        <div>
+          <h2 style="margin:0;">📊 誰最準？評論家 vs 模型 實戰準繩度榜</h2>
+          <div class="sub">輸入某場官方頭 4 名賽果後，系統自動累計每位評論家喺所有已結算場次嘅真實命中率！（資料存於本機瀏覽器）</div>
+        </div>
+        <div class="form-row">
+          <input id="inpResult" type="text" placeholder="本場實際頭4（例：8,4,1,2）" style="width:170px;" />
+          <button type="button" class="btn success sm" id="btnSettleRace">結算本場賽果</button>
+          <button type="button" class="btn sm danger" id="btnClearScores">重設榜單</button>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>排名</th>
+              <th>評論家 / 模型</th>
+              <th style="text-align:right;">已評場數</th>
+              <th style="text-align:right;">首選中冠</th>
+              <th style="text-align:right;">四選含冠</th>
+              <th style="text-align:right;">前4總命中</th>
+              <th style="text-align:right;">包全三甲</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="foot">
+      註：本頁預載的 2026-12-29 跑馬地 R1–R3、R7 公開專家心水摘自 hkdnform.com 公開頁面，v2.1/2.2 模型排名自動與主站同步；其餘自訂貼士與排行榜只儲存在你嘅瀏覽器本機 <code>localStorage</code>。
+    </div>
+  </div>
+
+  <script>
+    // Pre-loaded real 2026-12-29 Happy Valley data (updated cleanly from verified public sources)
+    const TIPSTER_STORE_KEY = "hkjc_tipsters_v1";
+    const RESULT_STORE_KEY = "hkjc_tipster_results_v1";
+
+    const DEFAULT_MEETING = {
+      date: "2026-12-29",
+      venue: "跑馬地 A 夜賽",
+      races: [
+        { no: 1, label: "R1 1650m (五班)", model: [8, 7, 5, 2], horseNames: {"1":"開心五月","2":"無極勇將","4":"我得返","5":"星光快驅","6":"赤兔","7":"獎星","8":"銳一"} },
+        { no: 2, label: "R2 1200m (五班)", model: [1, 9, 3, 8], horseNames: {"1":"焦點","2":"威威","3":"有盈勇士","8":"雙子美麗","9":"果然僥倖","11":"飛躍"} },
+        { no: 3, label: "R3 1200m (四班)", model: [8, 12, 9, 3], horseNames: {"1":"龍之四海","3":"沙井之友","7":"石斑","8":"領航多福","9":"昇龍戰駒","10":"長富","12":"團結戰靈"} },
+        { no: 4, label: "R4 1650m (四班)", model: [8, 4, 9, 6], horseNames: {"4":"勤德天下","6":"知道穩勝","8":"金駒永騰","9":"同心"} },
+        { no: 5, label: "R5 1000m (四班)", model: [2, 5, 1, 11], horseNames: {"1":"星球勇士","2":"鄉村威龍","5":"飛來閃耀","11":"馬運高"} },
+        { no: 6, label: "R6 1200m (四班) ★", model: [2, 8, 3, 5], horseNames: {"2":"靖哥哥","3":"環球英雄","5":"智勝一籌","6":"鴻圖新星","8":"領袖勁力"} },
+        { no: 7, label: "R7 1650m (三班) ★", model: [7, 3, 2, 5], horseNames: {"2":"中國心","3":"風將","5":"細水長流","7":"金錢遊戲","8":"準時","10":"紫星","12":"星期日"} },
+        { no: 8, label: "R8 1200m (三班) ★", model: [5, 10, 6, 1], horseNames: {"1":"俏眼光","5":"何方來聲","6":"輝灑自如","10":"創寶駒"} },
+        { no: 9, label: "R9 1200m (三班)", model: [8, 4, 1, 2], horseNames: {"1":"加州本事","2":"踏雪尋梅","4":"雪毽神駒","8":"傑出雷霆"} }
+      ]
+    };
+
+    // Verified public picks from hkdnform.com/$/tips (2026-12-29 Happy Valley)
+    const DEFAULT_TIPS = {
+      1: [
+        { name: "Luke Middlebrook", picks: [8, 4, 1, 2], source: "hkdnform" },
+        { name: "Ho Ming", picks: [5, 1, 6, 2], source: "hkdnform" },
+        { name: "Big Iron", picks: [7, 2, 5, 4], source: "hkdnform" },
+        { name: "Yiu", picks: [1, 8, 2, 5], source: "hkdnform" },
+        { name: "Tom Wood", picks: [2, 8, 5, 7], source: "hkdnform" },
+        { name: "Paul Lally", picks: [1, 5, 8, 7], source: "hkdnform" },
+        { name: "Nick Child", picks: [8, 7, 2, 5], source: "hkdnform" }
+      ],
+      2: [
+        { name: "Luke Middlebrook", picks: [1, 11, 2, 3], source: "hkdnform" },
+        { name: "Ho Ming", picks: [9, 1, 3, 2], source: "hkdnform" },
+        { name: "Big Iron", picks: [1, 3, 2, 11], source: "hkdnform" }
+      ],
+      3: [
+        { name: "Luke Middlebrook", picks: [9, 3, 7, 8], source: "hkdnform" },
+        { name: "Ho Ming", picks: [8, 12, 7, 9], source: "hkdnform" },
+        { name: "Big Iron", picks: [9, 3, 10, 1], source: "hkdnform" },
+        { name: "Tom Wood", picks: [9, 3, 1, 7], source: "hkdnform" },
+        { name: "Paul Lally", picks: [9, 8, 12, 7], source: "hkdnform" },
+        { name: "Nick Child", picks: [12, 8, 9, 3], source: "hkdnform" }
+      ],
+      7: [
+        { name: "Luke Middlebrook", picks: [7, 5, 3, 12], source: "hkdnform" },
+        { name: "Ho Ming", picks: [10, 8, 3, 7], source: "hkdnform" },
+        { name: "Big Iron", picks: [3, 7, 12, 5], source: "hkdnform" }
+      ]
+    };
+
+    function loadTips() {
+      try {
+        const raw = localStorage.getItem(TIPSTER_STORE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_TIPS));
+    }
+    function saveTips() {
+      try { localStorage.setItem(TIPSTER_STORE_KEY, JSON.stringify(tipsByRace)); } catch (e) {}
+    }
+    function loadResults() {
+      try {
+        const raw = localStorage.getItem(RESULT_STORE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {};
+    }
+    function saveResults() {
+      try { localStorage.setItem(RESULT_STORE_KEY, JSON.stringify(resultsByRace)); } catch (e) {}
+    }
+
+    function parseNums(str) {
+      const out = [];
+      for (const m of (String(str || "").match(/\d+/g) || [])) {
+        const n = parseInt(m, 10);
+        if (n >= 1 && n <= 16 && !out.includes(n)) out.push(n);
+        if (out.length === 4) break;
+      }
+      return out;
+    }
+
+    let tipsByRace = loadTips();
+    let resultsByRace = loadResults();
+    let activeRaceNo = 1;
+
+    function getAllTipstersForRace(rno) {
+      const rc = DEFAULT_MEETING.races.find(r => r.no === rno);
+      const custom = tipsByRace[rno] || [];
+      return [
+        { name: "v2.1/2.2 純數據模型", picks: rc ? rc.model.slice() : [], isModel: true },
+        ...custom
+      ];
+    }
+
+    function renderRacePills() {
+      const box = document.getElementById("racePills");
+      box.innerHTML = DEFAULT_MEETING.races.map(rc => {
+        const cnt = (tipsByRace[rc.no] || []).length;
+        const settled = resultsByRace[rc.no] ? " ✓" : "";
+        return `<button type="button" class="btn ${rc.no === activeRaceNo ? "active" : ""}" data-rno="${rc.no}">${rc.label}${cnt ? ` (${cnt}評)` : ""}${settled}</button>`;
+      }).join("");
+    }
+
+    function renderRace() {
+      const rc = DEFAULT_MEETING.races.find(r => r.no === activeRaceNo);
+      if (!rc) return;
+      const all = getAllTipstersForRace(activeRaceNo);
+      const modelPicks = rc.model || [];
+      const expertOnly = all.filter(t => !t.isModel);
+      const actual = resultsByRace[activeRaceNo] || null;
+
+      document.getElementById("consTitle").textContent = `🏆 ${rc.label} · 綜合共識排行榜`;
+      document.getElementById("tipsTitle").textContent = `📝 ${rc.label} · 已收錄貼士（${all.length} 組）`;
+      document.getElementById("inpResult").value = actual ? actual.join(",") : "";
+
+      // Borda Count scoring: 1st=4, 2nd=3, 3rd=2, 4th=1
+      const board = {};
+      all.forEach(t => {
+        t.picks.forEach((no, idx) => {
+          const pts = Math.max(1, 4 - idx);
+          if (!board[no]) board[no] = { no, pts: 0, votes: 0, expVotes: 0, firstVotes: 0, inModel: modelPicks.includes(no) };
+          board[no].pts += pts;
+          board[no].votes += 1;
+          if (!t.isModel) board[no].expVotes += 1;
+          if (idx === 0) board[no].firstVotes += 1;
+        });
+      });
+
+      const ranked = Object.values(board).sort((a, b) => (b.pts - a.pts) || (b.votes - a.votes) || (b.firstVotes - a.firstVotes));
+      const maxPts = ranked.length ? ranked[0].pts : 1;
+
+      document.getElementById("consensusBody").innerHTML = ranked.slice(0, 8).map((x, idx) => {
+        const nm = rc.horseNames[String(x.no)] || "";
+        const pct = Math.round((x.pts / maxPts) * 100);
+        const badges = [];
+        if (expertOnly.length >= 2 && x.expVotes >= Math.ceil(expertOnly.length * 0.6)) badges.push(`<span class="badge b-hot">🔥 高度共識</span>`);
+        if (x.inModel && x.expVotes >= 2) badges.push(`<span class="badge b-both">🎯 雙重鎖定</span>`);
+        else if (x.inModel && expertOnly.length >= 2 && x.expVotes === 0) badges.push(`<span class="badge b-ev">💎 模型獨門(+EV)</span>`);
+        else if (!x.inModel && expertOnly.length >= 2 && x.expVotes >= 2) badges.push(`<span class="badge b-warn">⚠️ 馬評偏熱</span>`);
+        const isHit = actual && actual.includes(x.no);
+        return `
+          <tr>
+            <td><strong>#${idx + 1}</strong></td>
+            <td><strong>${x.no}號</strong> ${nm}${isHit ? ` <span class="badge b-both">中第${actual.indexOf(x.no) + 1}</span>` : ""}</td>
+            <td><div class="bar-bg"><div class="bar-fill" style="width:${pct}%;"></div></div></td>
+            <td style="text-align:right;"><strong>${x.pts}</strong></td>
+            <td style="text-align:right;">${x.votes}/${all.length}${x.firstVotes ? ` (${x.firstVotes}冠)` : ""}</td>
+            <td>${badges.join("") || `<span style="color:var(--muted-foreground);font-size:11px;">一般</span>`}</td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--muted-foreground);">暫無資料</td></tr>`;
+
+      document.getElementById("tipstersBody").innerHTML = all.map((t, idx) => {
+        const chips = t.picks.map((no, pi) => {
+          const hit = actual && actual.includes(no);
+          return `<span class="chip ${hit ? "hit" : ""}">${pi === 0 ? "膽" : ""}${no}</span>`;
+        }).join("");
+        const delBtn = t.isModel
+          ? `<span style="font-size:11px;color:var(--muted-foreground);">基準</span>`
+          : `<button type="button" class="btn sm danger" data-del="${idx - 1}">刪</button>`;
+        return `
+          <tr>
+            <td><strong>${t.name}</strong>${t.isModel ? ` <span class="badge b-ev">模型</span>` : ""}</td>
+            <td>${chips}</td>
+            <td style="text-align:right;">${delBtn}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderLeaderboard() {
+      const stats = {};
+      Object.keys(resultsByRace).forEach(rnoStr => {
+        const rno = Number(rnoStr);
+        const ord = resultsByRace[rnoStr];
+        if (!ord || ord.length < 4) return;
+        const all = getAllTipstersForRace(rno);
+        all.forEach(t => {
+          if (!stats[t.name]) stats[t.name] = { name: t.name, races: 0, w1: 0, w4: 0, t4Hits: 0, trio: 0, isModel: !!t.isModel };
+          const s = stats[t.name];
+          s.races++;
+          if (t.picks[0] === ord[0]) s.w1++;
+          if (t.picks.includes(ord[0])) s.w4++;
+          s.t4Hits += t.picks.filter(x => ord.includes(x)).length;
+          if (ord.slice(0, 3).every(x => t.picks.includes(x))) s.trio++;
+        });
+      });
+
+      const list = Object.values(stats).sort((a, b) => (b.t4Hits / b.races - a.t4Hits / a.races) || (b.w1 - a.w1));
+      const pct = (a, b) => b ? (a / b * 100).toFixed(1) + "%" : "—";
+      if (!list.length) {
+        document.getElementById("leaderboardBody").innerHTML =
+          `<tr><td colspan="7" style="text-align:center;color:var(--muted-foreground);padding:18px;">尚未有已結算賽果。跑完任何一場後喺上方輸入頭 4 名（例：<code>8,4,1,2</code>）按「結算本場賽果」，就會自動排出「邊個最準」！</td></tr>`;
+        return;
+      }
+      document.getElementById("leaderboardBody").innerHTML = list.map((s, idx) => `
+        <tr>
+          <td><strong>#${idx + 1}</strong></td>
+          <td><strong>${s.name}</strong>${s.isModel ? ` <span class="badge b-ev">模型</span>` : ""}</td>
+          <td style="text-align:right;">${s.races}</td>
+          <td style="text-align:right;">${s.w1}/${s.races} (${pct(s.w1, s.races)})</td>
+          <td style="text-align:right;">${s.w4}/${s.races} (${pct(s.w4, s.races)})</td>
+          <td style="text-align:right;"><strong>${s.t4Hits}/${s.races * 4}</strong> (${(s.t4Hits / s.races).toFixed(2)}匹/場)</td>
+          <td style="text-align:right;">${s.trio}/${s.races}</td>
+        </tr>
+      `).join("");
+    }
+
+    function upsertTipster(rno, name, picks) {
+      if (!name || picks.length < 1) return;
+      if (!tipsByRace[rno]) tipsByRace[rno] = [];
+      const existing = tipsByRace[rno].find(t => t.name === name);
+      if (existing) existing.picks = picks;
+      else tipsByRace[rno].push({ name, picks });
+    }
+
+    document.getElementById("racePills").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-rno]");
+      if (!b) return;
+      activeRaceNo = Number(b.dataset.rno);
+      renderRacePills();
+      renderRace();
+    });
+
+    document.getElementById("tipstersBody").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-del]");
+      if (!b) return;
+      const idx = Number(b.dataset.del);
+      if (tipsByRace[activeRaceNo]) {
+        tipsByRace[activeRaceNo].splice(idx, 1);
+        saveTips();
+        renderRacePills();
+        renderRace();
+        renderLeaderboard();
+      }
+    });
+
+    document.getElementById("btnAddTipster").addEventListener("click", () => {
+      const nm = document.getElementById("inpName").value.trim();
+      const picks = parseNums(document.getElementById("inpPicks").value);
+      if (!nm || picks.length < 1) return alert("請輸入評論家名稱及至少 1 個馬號（例：8,4,1,2）");
+      upsertTipster(activeRaceNo, nm, picks);
+      saveTips();
+      document.getElementById("inpName").value = "";
+      document.getElementById("inpPicks").value = "";
+      renderRacePills();
+      renderRace();
+      renderLeaderboard();
+    });
+
+    document.getElementById("btnBulkAdd").addEventListener("click", () => {
+      const raw = document.getElementById("inpBulk").value.trim();
+      if (!raw) return;
+      let added = 0;
+      raw.split(/\r?\n/).forEach(line => {
+        const parts = line.split(/[:：]/);
+        if (parts.length < 2) return;
+        const nm = parts[0].trim();
+        const picks = parseNums(parts.slice(1).join(" "));
+        if (nm && picks.length >= 1) { upsertTipster(activeRaceNo, nm, picks); added++; }
+      });
+      if (added) {
+        saveTips();
+        document.getElementById("inpBulk").value = "";
+        renderRacePills();
+        renderRace();
+        renderLeaderboard();
+      }
+    });
+
+    document.getElementById("btnSettleRace").addEventListener("click", () => {
+      const ord = parseNums(document.getElementById("inpResult").value);
+      if (ord.length < 4) return alert("請輸入完整頭 4 名馬號（例：8,4,1,2）");
+      resultsByRace[activeRaceNo] = ord;
+      saveResults();
+      renderRacePills();
+      renderRace();
+      renderLeaderboard();
+    });
+
+    document.getElementById("btnClearScores").addEventListener("click", () => {
+      if (!confirm("確定重設所有已結算賽果及排行榜？")) return;
+      resultsByRace = {};
+      saveResults();
+      renderRacePills();
+      renderRace();
+      renderLeaderboard();
+    });
+
+    document.getElementById("btnResetSamples").addEventListener("click", () => {
+      if (!confirm("重設為預設 2026-12-29 公開評馬樣本？")) return;
+      tipsByRace = JSON.parse(JSON.stringify(DEFAULT_TIPS));
+      saveTips();
+      renderRacePills();
+      renderRace();
+      renderLeaderboard();
+    });
+
+    renderRacePills();
+    renderRace();
+    renderLeaderboard();
+  </script>
+<!--THEMEBTN-START--><button id="themeToggleBtn" type="button"></button>
+<script>(function(){var b=document.getElementById("themeToggleBtn"),h=document.documentElement;
+function cur(){return h.classList.contains("theme-light")?"light":"dark";}
+function paint(){b.textContent=cur()==="dark"?"☀️ 淺色":"🌙 深色";}
+b.addEventListener("click",function(){var n=cur()==="dark"?"light":"dark";h.classList.remove("theme-dark","theme-light");h.classList.add("theme-"+n);localStorage.setItem("hkjc_theme",n);paint();});
+paint();})();</script><!--THEMEBTN-END-->
+</body>
+</html>

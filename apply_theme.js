@@ -7,7 +7,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const FILES = ["index.html", "hkjc_arcade_betslip.html", "hkjc_triple_trio_ev.html", "hkjc_3d_racing_game.html", "prediction_log.html"];
+const FILES = ["index.html", "hkjc_arcade_betslip.html", "hkjc_triple_trio_ev.html", "hkjc_3d_racing_game.html", "prediction_log.html", "tipsters.html"];
 
 const STYLE = `<!--THEME-START--><style id="standalone-theme">
 :root, html.theme-dark {
