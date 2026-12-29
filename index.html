@@ -38,6 +38,97 @@
 
 
 
+
+<style id="hkjc-hub-style">
+  #hkjc-hub-bar {
+    position: sticky;
+    top: 0;
+    z-index: 9000;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    background: color-mix(in srgb, var(--card) 94%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .hkjc-hub-brand {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--foreground);
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+    padding-right: 6px;
+    flex-shrink: 0;
+  }
+  .hkjc-hub-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex: 1;
+    min-width: 0;
+  }
+  .hkjc-hub-tabs::-webkit-scrollbar { display: none; }
+  .hkjc-hub-tab {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--content);
+    color: var(--foreground);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+  }
+  .hkjc-hub-tab:hover {
+    border-color: var(--primary);
+  }
+  .hkjc-hub-tab.is-active {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-color: var(--primary);
+  }
+  .hkjc-hub-ext {
+    display: none;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted-foreground);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .hkjc-hub-ext:hover {
+    color: var(--foreground);
+    border-color: var(--primary);
+  }
+  .hub-panel.is-hidden { display: none !important; }
+  .hub-iframe-wrap {
+    width: 100%;
+    height: calc(100vh - 51px);
+    background: var(--background);
+  }
+  .hub-iframe-wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    background: var(--background);
+  }
+  @media (max-width: 640px) {
+    .hkjc-hub-brand { display: none; }
+    #hkjc-hub-bar { padding: 6px 10px; gap: 6px; }
+    .hkjc-hub-tab { font-size: 11px; padding: 6px 10px; }
+  }
+</style>
 <!--THEME-START--><style id="standalone-theme">
 :root, html.theme-dark {
   color-scheme: dark;
@@ -63,6 +154,19 @@ html, body { background-color: var(--background); color: var(--foreground); }
 <script>(function(){var t=localStorage.getItem("hkjc_theme")||"dark";document.documentElement.classList.add("theme-"+t);})();</script><!--THEME-END-->
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+  <!-- Unified App Hub Top Bar -->
+  <header id="hkjc-hub-bar" role="navigation" aria-label="HKJC 工具切換列">
+    <div class="hkjc-hub-brand">🏇 HKJC 分析中心</div>
+    <div class="hkjc-hub-tabs" role="tablist">
+      <button type="button" class="hkjc-hub-tab is-active" data-hub="predictor" role="tab" aria-selected="true">📊 頭4名預測</button>
+      <button type="button" class="hkjc-hub-tab" data-hub="arcade" role="tab" aria-selected="false">🕹️ 模擬落注終端</button>
+      <button type="button" class="hkjc-hub-tab" data-hub="triple_trio" role="tab" aria-selected="false">🎯 三T 值博計算</button>
+      <button type="button" class="hkjc-hub-tab" data-hub="game3d" role="tab" aria-selected="false">🎮 3D 跑馬遊戲</button>
+    </div>
+    <a id="hkjc-hub-ext" class="hkjc-hub-ext" href="#" target="_blank" rel="noopener">↗ 新分頁</a>
+  </header>
+
+  <div id="hub-panel-predictor" class="hub-panel">
   <div class="max-w-7xl mx-auto px-3 sm:px-6 py-5 space-y-5">
 
     <!-- Header -->
@@ -3363,12 +3467,99 @@ html, body { background-color: var(--background); color: var(--foreground); }
     recomputeAndRender();
     initSimulator();
   </script>
+  </div><!-- /#hub-panel-predictor -->
 
+  <div id="hub-panel-arcade" class="hub-panel is-hidden">
+    <div class="hub-iframe-wrap">
+      <iframe id="hub-frame-arcade" title="8-bit 模擬落注終端" data-src="./hkjc_arcade_betslip.html" loading="lazy"></iframe>
+    </div>
+  </div>
+  <div id="hub-panel-triple_trio" class="hub-panel is-hidden">
+    <div class="hub-iframe-wrap">
+      <iframe id="hub-frame-triple_trio" title="三T 多寶值博率計算器" data-src="./hkjc_triple_trio_ev.html" loading="lazy"></iframe>
+    </div>
+  </div>
+  <div id="hub-panel-game3d" class="hub-panel is-hidden">
+    <div class="hub-iframe-wrap">
+      <iframe id="hub-frame-game3d" title="Three.js 3D 跑馬模擬遊戲" data-src="./hkjc_3d_racing_game.html" loading="lazy"></iframe>
+    </div>
+  </div>
 
+  <script id="hkjc-hub-script">
+    (function () {
+      const HUB_MAP = {
+        predictor: { panel: "hub-panel-predictor", frame: null, url: null },
+        arcade: { panel: "hub-panel-arcade", frame: "hub-frame-arcade", url: "./hkjc_arcade_betslip.html" },
+        triple_trio: { panel: "hub-panel-triple_trio", frame: "hub-frame-triple_trio", url: "./hkjc_triple_trio_ev.html" },
+        game3d: { panel: "hub-panel-game3d", frame: "hub-frame-game3d", url: "./hkjc_3d_racing_game.html" }
+      };
+      const extLink = document.getElementById("hkjc-hub-ext");
+      const tabs = Array.from(document.querySelectorAll(".hkjc-hub-tab"));
 
+      function syncIframeTheme(frameEl) {
+        if (!frameEl) return;
+        try {
+          const doc = frameEl.contentDocument;
+          if (!doc || !doc.documentElement) return;
+          const isLight = document.documentElement.classList.contains("theme-light");
+          doc.documentElement.classList.remove("theme-dark", "theme-light");
+          doc.documentElement.classList.add(isLight ? "theme-light" : "theme-dark");
+        } catch (e) {}
+      }
 
+      function switchHub(key, updateHash) {
+        if (!HUB_MAP[key]) key = "predictor";
+        Object.keys(HUB_MAP).forEach(k => {
+          const p = document.getElementById(HUB_MAP[k].panel);
+          if (p) p.classList.toggle("is-hidden", k !== key);
+        });
+        tabs.forEach(btn => {
+          const active = btn.getAttribute("data-hub") === key;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        const cfg = HUB_MAP[key];
+        if (cfg.frame) {
+          const fr = document.getElementById(cfg.frame);
+          if (fr && !fr.getAttribute("src")) {
+            fr.addEventListener("load", () => syncIframeTheme(fr), { once: true });
+            fr.setAttribute("src", fr.getAttribute("data-src"));
+          } else {
+            syncIframeTheme(fr);
+          }
+          extLink.href = cfg.url;
+          extLink.style.display = "inline-block";
+          document.body.style.overflow = "hidden";
+        } else {
+          extLink.style.display = "none";
+          document.body.style.overflow = "";
+        }
+        if (updateHash && location.hash !== "#" + key) {
+          try { history.replaceState(null, "", "#" + key); } catch (e) {}
+        }
+      }
 
+      tabs.forEach(btn => {
+        btn.addEventListener("click", () => switchHub(btn.getAttribute("data-hub"), true));
+      });
 
+      // Keep iframe themes synchronized when toggling dark/light mode
+      const themeObs = new MutationObserver(() => {
+        Object.values(HUB_MAP).forEach(cfg => {
+          if (cfg.frame) syncIframeTheme(document.getElementById(cfg.frame));
+        });
+      });
+      themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+
+      // Restore tab from URL hash on load
+      const initKey = (location.hash || "").replace(/^#/, "");
+      if (initKey && HUB_MAP[initKey]) switchHub(initKey, false);
+      window.addEventListener("hashchange", () => {
+        const hk = (location.hash || "").replace(/^#/, "");
+        if (hk && HUB_MAP[hk]) switchHub(hk, false);
+      });
+    })();
+  </script>
 
 
 <!--THEMEBTN-START--><button id="themeToggleBtn" type="button"></button>
