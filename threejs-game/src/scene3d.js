@@ -26,6 +26,8 @@ import {
   Float32BufferAttribute,
   Points,
   PointsMaterial,
+  Raycaster,
+  Vector2,
   Vector3,
   DoubleSide,
   RepeatWrapping,
@@ -585,6 +587,39 @@ function createHorseActor(horse, isBetHorse) {
   halo.position.y = 0.06;
   root.add(halo);
 
+  // Cute puffy black Afro hairdo (pops permanently when struck by lightning! ⚡)
+  const afroGroup = new Group();
+  afroGroup.position.set(0, 1.18, 0.45);
+  const afroMat = new MeshStandardMaterial({ color: 0x171717, roughness: 0.92 });
+  const afroPuffs = [
+    [0, 0.14, 0, 0.44],
+    [-0.28, 0.04, 0.12, 0.28],
+    [0.28, 0.04, 0.12, 0.28],
+    [-0.24, 0.1, -0.18, 0.27],
+    [0.24, 0.1, -0.18, 0.27],
+    [0, 0.34, -0.02, 0.28]
+  ];
+  afroPuffs.forEach(([px, py, pz, r]) => {
+    const puff = new Mesh(new SphereGeometry(r, 8, 8), afroMat);
+    puff.position.set(px, py, pz);
+    afroGroup.add(puff);
+  });
+  afroGroup.visible = false;
+  neckGroup.add(afroGroup);
+
+  // Red Target Lock Ring when user selects a horse to snipe!
+  const targetRingMat = new MeshBasicMaterial({
+    color: 0xf43f5e,
+    side: DoubleSide,
+    transparent: true,
+    opacity: 0.92
+  });
+  const targetRing = new Mesh(new RingGeometry(1.62, 1.98, 24), targetRingMat);
+  targetRing.rotation.x = -Math.PI / 2;
+  targetRing.position.y = 0.08;
+  targetRing.visible = false;
+  root.add(targetRing);
+
   return {
     horse,
     root,
@@ -592,6 +627,8 @@ function createHorseActor(horse, isBetHorse) {
     neckGroup,
     tailPivot,
     jockeyGroup,
+    afroGroup,
+    targetRing,
     legs,
     badge,
     fxSprite,
@@ -615,7 +652,10 @@ function createHorseActor(horse, isBetHorse) {
     slowTimer: 0,
     fxTimer: 0,
     jockeyOff: false,
-    trapCooldown: 0
+    trapCooldown: 0,
+    hasAfro: false,
+    isWinnerDance: false,
+    isLoserCry: false
   };
 }
 
@@ -660,11 +700,18 @@ export class HappyValley3DScene {
 
     this.chaosMode = true;
     this.onChaosEvent = null;
+    this.onHorseClicked = null;
+    this.targetHorseNo = null;
     this.traps = [];
     this.projectiles = [];
     this.bolts = [];
     this.fallenJockeys = [];
     this.crowdSprites = [];
+    this.confetti = [];
+    this.confettiGroup = new Group();
+    this.scene.add(this.confettiGroup);
+    this.raycaster = new Raycaster();
+    this.pointer = new Vector2();
     this.lightningFlashTimer = 0;
     this.autoChaosTimer = 2.6;
     this.cameraShakeTimer = 0;
@@ -687,6 +734,59 @@ export class HappyValley3DScene {
     this.buildWindParticles();
     this.buildDustParticles();
     this.bindResize();
+    this.bindCanvasClick();
+  }
+
+  bindCanvasClick() {
+    this._onPointerDown = e => {
+      if (!this.actors.length) return;
+      const rect = this.renderer.domElement.getBoundingClientRect();
+      this.pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      this.pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      this.raycaster.setFromCamera(this.pointer, this.camera);
+      const hits = this.raycaster.intersectObjects(this.actorGroup.children, true);
+      if (hits.length > 0) {
+        let obj = hits[0].object;
+        while (obj && obj.parent !== this.actorGroup) obj = obj.parent;
+        const found = this.actors.find(a => a.root === obj);
+        if (found) {
+          this.setTargetHorse(found.horse.no);
+          this.onHorseClicked?.(found.horse);
+        }
+      }
+    };
+    this.renderer.domElement.addEventListener("pointerdown", this._onPointerDown);
+  }
+
+  setTargetHorse(horseNo) {
+    this.targetHorseNo = horseNo == null ? null : Number(horseNo);
+    this.actors.forEach(a => {
+      a.targetRing.visible = this.targetHorseNo != null && a.horse.no === this.targetHorseNo;
+    });
+  }
+
+  burstConfetti(origin) {
+    this.confettiGroup.clear();
+    this.confetti = [];
+    const colors = [0xf43f5e, 0xfacc15, 0x38bdf8, 0x4ade80, 0xa855f7, 0xf97316, 0xffffff];
+    const geo = new PlaneGeometry(0.45, 0.24);
+    for (let i = 0; i < 120; i++) {
+      const mat = new MeshBasicMaterial({ color: colors[i % colors.length], side: DoubleSide });
+      const mesh = new Mesh(geo, mat);
+      mesh.position.set(origin.x + (Math.random() - 0.5) * 4, origin.y + 3.2 + Math.random() * 2.5, origin.z + (Math.random() - 0.5) * 4);
+      this.confettiGroup.add(mesh);
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 2.5 + Math.random() * 8.5;
+      this.confetti.push({
+        mesh,
+        vx: Math.cos(ang) * spd,
+        vy: 6.5 + Math.random() * 10,
+        vz: Math.sin(ang) * spd,
+        rx: (Math.random() - 0.5) * 12,
+        ry: (Math.random() - 0.5) * 12,
+        life: 3.8 + Math.random() * 2.0
+      });
+    }
   }
 
   bindResize() {
@@ -1004,10 +1104,12 @@ export class HappyValley3DScene {
   clearChaosObjects() {
     this.chaosGroup.clear();
     this.trapGroup.clear();
+    this.confettiGroup.clear();
     this.traps = [];
     this.projectiles = [];
     this.bolts = [];
     this.fallenJockeys = [];
+    this.confetti = [];
     this.lightningFlashTimer = 0;
     this.cameraShakeTimer = 0;
     this.scene.background.copy(this.baseSkyColor);
@@ -1122,6 +1224,8 @@ export class HappyValley3DScene {
     actor.jumpTimer = 0.55;
     actor.jumpHeight = 1.8;
     actor.chaosOffset -= 0.045;
+    actor.hasAfro = true;
+    actor.afroGroup.visible = true;
     this.showHorseFx(actor, "⚡", 2.0);
     for (let i = 0; i < 8; i++) this.emitDust(actor.root.position.x, actor.root.position.z);
 
@@ -1265,6 +1369,10 @@ export class HappyValley3DScene {
       a.jockeyGroup.visible = true;
       a.fxSprite.visible = false;
       a.trapCooldown = 0;
+      a.hasAfro = false;
+      a.afroGroup.visible = false;
+      a.isWinnerDance = false;
+      a.isLoserCry = false;
     });
 
     // Assign exact realistic finish times (winner = 21.0s, photo-finish gaps!)
@@ -1646,11 +1754,63 @@ export class HappyValley3DScene {
     // Update Camera Smoothly!
     this.updateCamera(liveOrder, rawDt, leaderProgress);
 
+    // Update confetti burst physics!
+    for (let i = this.confetti.length - 1; i >= 0; i--) {
+      const cf = this.confetti[i];
+      cf.life -= rawDt;
+      cf.vy -= 12.5 * rawDt;
+      cf.mesh.position.x += cf.vx * rawDt;
+      cf.mesh.position.y += cf.vy * rawDt;
+      cf.mesh.position.z += cf.vz * rawDt;
+      cf.mesh.rotation.x += cf.rx * rawDt;
+      cf.mesh.rotation.y += cf.ry * rawDt;
+      if (cf.mesh.position.y < 0.08) {
+        cf.mesh.position.y = 0.08;
+        cf.vy = 0;
+        cf.vx *= 0.92;
+        cf.vz *= 0.92;
+      }
+      if (cf.life <= 0) {
+        this.confettiGroup.remove(cf.mesh);
+        this.confetti.splice(i, 1);
+      }
+    }
+
+    // Pulse red target lock ring if a horse is targeted
+    this.actors.forEach(a => {
+      if (a.targetRing && a.targetRing.visible) {
+        const sc = 1 + Math.sin(nowSec * 9) * 0.14;
+        a.targetRing.scale.set(sc, sc, 1);
+      }
+    });
+
     // Finish trigger slightly after top 4 cross the post
     const top4Done = liveOrder.slice(0, 4).every(a => a.finished);
     const finishedNow = this.racePhase === "racing" && (allFinished || (top4Done && this.raceElapsed > (liveOrder[3]?.finishTime || 20) + 1.1));
     if (finishedNow) {
       this.racePhase = "finished";
+      if (liveOrder[0]) {
+        this.burstConfetti(liveOrder[0].root.position);
+        liveOrder[0].isWinnerDance = true;
+        this.showHorseFx(liveOrder[0], "👑", 5.0);
+        liveOrder.slice(1).forEach(a => {
+          a.isLoserCry = true;
+          this.showHorseFx(a, "💧", 4.5);
+        });
+      }
+    }
+
+    // Animate winner happy victory dance & loser drooping heads post-race!
+    if (this.racePhase === "finished") {
+      this.actors.forEach(a => {
+        if (a.isWinnerDance) {
+          a.bodyGroup.position.y = Math.abs(Math.sin(nowSec * 10)) * 0.95;
+          a.root.rotation.y += rawDt * 4.2;
+          a.neckGroup.rotation.x = Math.sin(nowSec * 14) * 0.35;
+        } else if (a.isLoserCry) {
+          a.neckGroup.rotation.x = 0.42;
+        }
+      });
     }
 
     this.renderer.render(this.scene, this.camera);

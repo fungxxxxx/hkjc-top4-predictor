@@ -29,7 +29,9 @@ const game = {
   },
   commentaryStage: 0,
   lastFrameTime: 0,
-  lastJumbotronTick: 0
+  lastJumbotronTick: 0,
+  chaosTargetNo: null,
+  danmakuTimer: 1.5
 };
 
 const audio = new RaceAudio();
@@ -275,6 +277,14 @@ function loadCurrentRaceInto3D() {
   const r = game.currentAnalysis.rankings;
   document.getElementById("selManual").value = `${r[0].no}>${r[1].no},${r[2].no},${r[3].no}`;
 
+  // Populate sniper target selector with current race horses
+  game.chaosTargetNo = null;
+  const tgtSel = document.getElementById("selChaosTarget");
+  if (tgtSel) {
+    const byNo = [...r].sort((a, b) => a.no - b.no);
+    tgtSel.innerHTML = `<option value="">🎯 隨機目標</option>` + byNo.map(h => `<option value="${h.no}">🎯 ${h.no}號 ${h.name}</option>`).join("");
+  }
+
   renderModelTop4Strip();
   const betSet = getActiveBetHorseNos();
   if (scene3d) {
@@ -308,6 +318,44 @@ function startTheRace() {
   setCommentary(`噹！閘門打開！${race.name} 正式開跑，各駒爭搶靚位！`);
 }
 
+let danmakuEnabled = true;
+const DANMAKU_IDLE = [
+  "衝呀！！唔好停呀！！",
+  "騎師跑得快過隻馬😂",
+  "邊個掟我杯珍珠奶茶！？",
+  "快啲啦我買咗成間屋呀🏠",
+  "前面嗰隻係咪發緊夢",
+  "後面嗰隻準備爆冷啦！",
+  "哇呢場好睇過睇波🤣",
+  "馬房今日加餸靠你啦！",
+  "頂住呀千祈唔好踩蕉皮！"
+];
+const DANMAKU_BY_EVENT = {
+  trash: ["邊個咁冇公德心掟垃圾！", "正中頭頂笑死我🤣🤣", "連個椰菜都飛埋出嚟！"],
+  lightning: ["哇變咗爆炸頭啦！！⚡", "雷神降世劈到佢震晒！", "個髮型好型呀爆炸頭！"],
+  backwards: ["喂！方向錯咗呀！！", "跳緊 Moonwalk 呀？⏪", "倒車請注意 beep beep！"],
+  jockey_fall: ["騎師：等等我呀隻衰馬！！", "人馬分離創紀錄🤣", "騎師自己跑仲快！"],
+  trap_banana: ["轉咗三個圈頭暈未🍌", "馬場版瑪利歐賽車！"],
+  trap_spring: ["飛上太空啦🚀BOING！", "呢個彈簧咁勁嘅！！"],
+  trap_mud: ["成身泥變咗泥鴨啦💦", "今日場地嚴重爛地！"],
+  trap_drop: ["邊個空投陷阱好陰濕！", "小心前面有伏呀！"]
+};
+const DANMAKU_COLORS = ["text-white", "text-amber-300", "text-sky-300", "text-pink-300", "text-lime-300"];
+
+function spawnDanmaku(text, forceColor = null) {
+  if (!danmakuEnabled) return;
+  const layer = document.getElementById("danmakuLayer");
+  if (!layer) return;
+  const item = document.createElement("div");
+  item.className = `danmaku-item text-xs sm:text-sm ${forceColor || DANMAKU_COLORS[Math.floor(Math.random() * DANMAKU_COLORS.length)]}`;
+  item.textContent = text;
+  item.style.top = `${Math.floor(Math.random() * 78) + 4}%`;
+  const dur = 4.6 + Math.random() * 2.8;
+  item.style.animationDuration = `${dur.toFixed(2)}s`;
+  layer.appendChild(item);
+  setTimeout(() => item.remove(), dur * 1000 + 200);
+}
+
 let _toastTimer = null;
 function showChaosToast(text) {
   const el = document.getElementById("chaosToast");
@@ -321,6 +369,10 @@ function showChaosToast(text) {
 function handleChaosEvent(type, payload = {}) {
   const h = payload.horse;
   const hName = h ? `${h.no}號「${h.name}」` : "領放馬";
+  const pool = DANMAKU_BY_EVENT[type];
+  if (pool && pool.length) {
+    spawnDanmaku(pool[Math.floor(Math.random() * pool.length)], "text-amber-300");
+  }
   if (type === "trash") {
     audio.playThrowTrash();
     const msg = `🗑️ 觀眾掟垃圾！飛向 ${hName}！`;
@@ -328,9 +380,9 @@ function handleChaosEvent(type, payload = {}) {
     setCommentary(`哎呀！看台有觀眾掟香蕉皮同汽水罐落嚟，正中 ${hName} 頭頂呀！`);
   } else if (type === "lightning") {
     audio.playThunder();
-    const msg = `⚡ 轟隆！打雷劈中 ${hName}！`;
+    const msg = `⚡ 轟隆！打雷劈中 ${hName}！變爆炸頭！`;
     showChaosToast(msg);
-    setCommentary(`嘩！天上突然打雷！閃電劈中 ${hName}，電到佢成身震晒變咗爆炸頭！`);
+    setCommentary(`嘩！天上突然打雷！閃電劈中 ${hName}，電到佢成身震晒，仲爆出個爆炸頭直至衝線呀！`);
   } else if (type === "backwards") {
     audio.playBackwardsBeep();
     const msg = `⏪ ${hName} 倒後行！`;
@@ -518,7 +570,15 @@ function animate(now) {
     updateLiveCommentary(info.progress, info.liveOrder);
     audio.updateRaceAmbience(dt, info.progress, info.effectiveSlowMo ? 0.4 : game.speedMult);
 
+    game.danmakuTimer -= dt;
+    if (game.danmakuTimer <= 0 && !info.finished) {
+      game.danmakuTimer = 1.7 + Math.random() * 1.4;
+      spawnDanmaku(DANMAKU_IDLE[Math.floor(Math.random() * DANMAKU_IDLE.length)]);
+    }
+
     if (info.finished) {
+      spawnDanmaku("恭喜冠軍跳緊勝利舞🎉🎉🎉", "text-amber-300");
+      spawnDanmaku("全場紙碎慶祝啦！！🎊", "text-pink-300");
       handleRaceFinish(info.liveOrder);
     }
   }
@@ -625,6 +685,29 @@ function initUI() {
   });
 
   // Chaos Party Controls!
+  const selChaosTarget = document.getElementById("selChaosTarget");
+  selChaosTarget.addEventListener("change", e => {
+    const val = e.target.value;
+    game.chaosTargetNo = val ? Number(val) : null;
+    if (scene3d) scene3d.setTargetHorse(game.chaosTargetNo);
+    if (game.chaosTargetNo != null) {
+      const h = game.currentAnalysis.rankings.find(x => x.no === game.chaosTargetNo);
+      if (h) showChaosToast(`🎯 已鎖定狙擊目標：${h.no}號「${h.name}」`);
+    }
+  });
+
+  const btnDanmakuToggle = document.getElementById("btnDanmakuToggle");
+  btnDanmakuToggle.addEventListener("click", () => {
+    danmakuEnabled = !danmakuEnabled;
+    btnDanmakuToggle.textContent = danmakuEnabled ? "彈幕：開" : "彈幕：關";
+    btnDanmakuToggle.classList.toggle("border-sky-400", danmakuEnabled);
+    btnDanmakuToggle.classList.toggle("bg-sky-400/20", danmakuEnabled);
+    if (!danmakuEnabled) {
+      const layer = document.getElementById("danmakuLayer");
+      if (layer) layer.innerHTML = "";
+    }
+  });
+
   const btnChaosToggle = document.getElementById("btnChaosToggle");
   btnChaosToggle.addEventListener("click", () => {
     if (!scene3d) return;
@@ -634,16 +717,16 @@ function initUI() {
     btnChaosToggle.classList.toggle("bg-amber-400/20", scene3d.chaosMode);
   });
   document.getElementById("btnTrash").addEventListener("click", () => {
-    if (scene3d) scene3d.throwTrash();
+    if (scene3d) scene3d.throwTrash(game.chaosTargetNo);
   });
   document.getElementById("btnLightning").addEventListener("click", () => {
-    if (scene3d) scene3d.triggerLightning();
+    if (scene3d) scene3d.triggerLightning(game.chaosTargetNo);
   });
   document.getElementById("btnBackwards").addEventListener("click", () => {
-    if (scene3d) scene3d.triggerBackwards();
+    if (scene3d) scene3d.triggerBackwards(game.chaosTargetNo);
   });
   document.getElementById("btnJockeyFall").addEventListener("click", () => {
-    if (scene3d) scene3d.triggerJockeyFall();
+    if (scene3d) scene3d.triggerJockeyFall(game.chaosTargetNo);
   });
   document.getElementById("btnDropTrap").addEventListener("click", () => {
     if (scene3d) scene3d.dropTrapAhead();
@@ -654,6 +737,11 @@ function initUI() {
   try {
     scene3d = new HappyValley3DScene(stageEl);
     scene3d.onChaosEvent = handleChaosEvent;
+    scene3d.onHorseClicked = horse => {
+      game.chaosTargetNo = horse.no;
+      selChaosTarget.value = String(horse.no);
+      showChaosToast(`🎯 已鎖定狙擊目標：${horse.no}號「${horse.name}」`);
+    };
     loadCurrentRaceInto3D();
     requestAnimationFrame(animate);
   } catch (err) {
