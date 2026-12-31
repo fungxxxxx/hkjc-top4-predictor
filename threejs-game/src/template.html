@@ -24,13 +24,13 @@
     <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
       <div>
         <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-base sm:text-lg font-bold tracking-tight">HKJC 3D 跑馬地夜賽模擬遊戲</h1>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">🐴 HKJC Q版爆笑 3D 賽馬派對</h1>
           <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
-            Three.js 3D 引擎 · 虛擬資金零風險
+            搞怪派對模式 · 虛擬資金零風險
           </span>
         </div>
         <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-          真實 2026/12/23 跑馬地 9 場排位 ＋ 無賠率模型機率抽籤 ＋ 3D 實時賽道與風向物理，落虛擬飛睇馬衝線並自動記帳！
+          Q版大頭萌馬 ＋ 觀眾亂扔垃圾 ＋ 天上打雷 ＋ 倒後行 ＋ 騎師跌落馬追馬 ＋ 香蕉皮／彈簧／泥漿陷阱！隨便按道具搞局！
         </p>
       </div>
 
@@ -56,6 +56,11 @@
     <section class="relative rounded-xl overflow-hidden border border-[var(--border)] bg-slate-950 shadow-sm">
       <!-- 3D Three.js Canvas Mount -->
       <div id="stage3d" class="w-full h-[380px] sm:h-[460px] lg:h-[520px]"></div>
+
+      <!-- Floating Chaos Alert Toast -->
+      <div id="chaosToast" class="hidden pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 z-10 px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg border-2 border-white whitespace-nowrap animate-bounce">
+        ⚡ 天上打雷！
+      </div>
 
       <!-- Top Broadcast Overlay Bar -->
       <div class="pointer-events-none absolute top-3 left-3 right-3 flex flex-wrap items-start justify-between gap-2">
@@ -87,7 +92,7 @@
       <!-- Bottom Cantonese Commentary Bar -->
       <div class="pointer-events-none absolute bottom-3 left-3 right-3">
         <div class="bg-slate-950/80 backdrop-blur-sm border border-amber-400/35 rounded-lg px-3.5 py-2 text-xs sm:text-sm text-white flex items-center gap-2">
-          <span class="shrink-0 text-xs font-bold px-2 py-0.5 rounded bg-amber-400 text-slate-950">現場評述</span>
+          <span class="shrink-0 text-xs font-bold px-2 py-0.5 rounded bg-amber-400 text-slate-950">爆笑評述</span>
           <span id="hudCommentary" class="truncate sm:whitespace-normal">準備入閘中...</span>
         </div>
       </div>
@@ -122,21 +127,46 @@
     </section>
 
     <!-- Camera, Speed & Start Race Control Deck -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-2 text-xs">
-        <span class="text-[var(--muted-foreground)] font-medium">鏡頭角度：</span>
-        <button class="cam-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-cam="broadcast" aria-pressed="true">電視轉播</button>
-        <button class="cam-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-cam="follow" aria-pressed="false">追蹤心水馬</button>
-        <button class="cam-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-cam="aerial" aria-pressed="false">直升機俯視</button>
-        <button class="cam-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-cam="finish" aria-pressed="false">終點衝線鏡</button>
-        <span class="text-[var(--muted-foreground)] ml-2 font-medium">倍速：</span>
-        <button class="spd-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-spd="1" aria-pressed="true">1x</button>
-        <button class="spd-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-spd="2" aria-pressed="false">2x</button>
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-[var(--muted-foreground)] font-medium">鏡頭角度：</span>
+          <button class="cam-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-cam="broadcast" aria-pressed="true">電視轉播</button>
+          <button class="cam-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-cam="follow" aria-pressed="false">追蹤心水馬</button>
+          <button class="cam-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-cam="aerial" aria-pressed="false">直升機俯視</button>
+          <button class="cam-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-cam="finish" aria-pressed="false">終點衝線鏡</button>
+          <span class="text-[var(--muted-foreground)] ml-2 font-medium">倍速：</span>
+          <button class="spd-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-spd="1" aria-pressed="true">1x</button>
+          <button class="spd-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-spd="2" aria-pressed="false">2x</button>
+        </div>
+
+        <button id="btnStartRace" class="text-sm font-bold px-6 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer transition hover:opacity-90 shrink-0">
+          開閘跑馬！
+        </button>
       </div>
 
-      <button id="btnStartRace" class="text-sm font-bold px-6 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer transition hover:opacity-90 shrink-0">
-        開閘跑馬！
-      </button>
+      <!-- Fun Chaos Party Buttons! -->
+      <div class="flex flex-wrap items-center gap-2 pt-2.5 border-t border-[var(--border)] text-xs">
+        <span class="font-bold text-amber-500">🎉 搞怪道具區：</span>
+        <button id="btnChaosToggle" class="px-2.5 py-1.5 rounded-lg font-semibold border border-amber-400 bg-amber-400/20 text-[var(--foreground)] cursor-pointer">
+          自動搞怪：開
+        </button>
+        <button id="btnTrash" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] cursor-pointer active:scale-95 transition">
+          🗑️ 觀眾扔垃圾
+        </button>
+        <button id="btnLightning" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] cursor-pointer active:scale-95 transition">
+          ⚡ 天上打雷
+        </button>
+        <button id="btnBackwards" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] cursor-pointer active:scale-95 transition">
+          ⏪ 隻馬向後跑
+        </button>
+        <button id="btnJockeyFall" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] cursor-pointer active:scale-95 transition">
+          🤣 騎師跌落馬
+        </button>
+        <button id="btnDropTrap" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] cursor-pointer active:scale-95 transition">
+          🪤 放跑道陷阱
+        </button>
+      </div>
     </section>
 
     <!-- Lower Grid: Race & Wind Settings + Virtual Bet Slip (Left) | P&L Ledger (Right) -->

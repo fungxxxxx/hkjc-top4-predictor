@@ -308,10 +308,70 @@ function startTheRace() {
   setCommentary(`噹！閘門打開！${race.name} 正式開跑，各駒爭搶靚位！`);
 }
 
-function handleRaceFinish() {
+let _toastTimer = null;
+function showChaosToast(text) {
+  const el = document.getElementById("chaosToast");
+  if (!el) return;
+  el.textContent = text;
+  el.classList.remove("hidden");
+  if (_toastTimer) clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.add("hidden"), 2000);
+}
+
+function handleChaosEvent(type, payload = {}) {
+  const h = payload.horse;
+  const hName = h ? `${h.no}號「${h.name}」` : "領放馬";
+  if (type === "trash") {
+    audio.playThrowTrash();
+    const msg = `🗑️ 觀眾掟垃圾！飛向 ${hName}！`;
+    showChaosToast(msg);
+    setCommentary(`哎呀！看台有觀眾掟香蕉皮同汽水罐落嚟，正中 ${hName} 頭頂呀！`);
+  } else if (type === "lightning") {
+    audio.playThunder();
+    const msg = `⚡ 轟隆！打雷劈中 ${hName}！`;
+    showChaosToast(msg);
+    setCommentary(`嘩！天上突然打雷！閃電劈中 ${hName}，電到佢成身震晒變咗爆炸頭！`);
+  } else if (type === "backwards") {
+    audio.playBackwardsBeep();
+    const msg = `⏪ ${hName} 倒後行！`;
+    showChaosToast(msg);
+    setCommentary(`乜搞呀！！${hName} 突然發神經向後跑跳 Moonwalk 呀！！`);
+  } else if (type === "jockey_fall") {
+    audio.playJockeyFall();
+    const msg = `🤣 騎師跌咗落馬！`;
+    showChaosToast(msg);
+    setCommentary(`唔好呀！！${hName} 嘅騎師飛咗落馬，而家喺後面狂奔追緊隻馬呀！！`);
+  } else if (type === "trap_banana") {
+    audio.playBananaSlip();
+    const msg = `🍌 ${hName} 踩中香蕉皮！`;
+    showChaosToast(msg);
+    setCommentary(`哎呀！${hName} 踩中跑道香蕉皮，原地轉咗三個圈呀！`);
+  } else if (type === "trap_spring") {
+    audio.playBoing();
+    const msg = `🚀 ${hName} 踩中彈簧飛天！`;
+    showChaosToast(msg);
+    setCommentary(`BOING～！！${hName} 踩中彈簧跳板，成隻飛上天衝前咗一大截！！`);
+  } else if (type === "trap_mud") {
+    audio.playMudSplash();
+    const msg = `💦 ${hName} 踩入泥漿水氹！`;
+    showChaosToast(msg);
+    setCommentary(`噗嗤！${hName} 踩中跑道泥漿水氹，全身泥漿減速啦！`);
+  } else if (type === "trap_drop") {
+    audio.playThrowTrash();
+    const msg = `🪤 前方空投 3 個陷阱！`;
+    showChaosToast(msg);
+    setCommentary(`小心呀！跑道前面突然空投咗香蕉皮、彈簧跳板同泥漿水氹！`);
+  }
+}
+
+function handleRaceFinish(finalLiveOrder = null) {
   audio.stopAmbience();
   const race = getRace();
-  const top4 = game.activeOrder.slice(0, 4);
+  const orderHorses =
+    finalLiveOrder && finalLiveOrder.length >= 4
+      ? finalLiveOrder.map(a => a.horse)
+      : game.activeOrder;
+  const top4 = orderHorses.slice(0, 4);
   const orderNos = top4.map(h => h.no);
   const divs = estimateDividends(game.currentAnalysis.rankings, orderNos);
 
@@ -459,7 +519,7 @@ function animate(now) {
     audio.updateRaceAmbience(dt, info.progress, info.effectiveSlowMo ? 0.4 : game.speedMult);
 
     if (info.finished) {
-      handleRaceFinish();
+      handleRaceFinish(info.liveOrder);
     }
   }
 }
@@ -564,10 +624,36 @@ function initUI() {
     document.getElementById("betStatusMsg").textContent = "已重設虛擬資金為 HK$1,000。";
   });
 
+  // Chaos Party Controls!
+  const btnChaosToggle = document.getElementById("btnChaosToggle");
+  btnChaosToggle.addEventListener("click", () => {
+    if (!scene3d) return;
+    scene3d.setChaosMode(!scene3d.chaosMode);
+    btnChaosToggle.textContent = scene3d.chaosMode ? "自動搞怪：開" : "自動搞怪：關";
+    btnChaosToggle.classList.toggle("border-amber-400", scene3d.chaosMode);
+    btnChaosToggle.classList.toggle("bg-amber-400/20", scene3d.chaosMode);
+  });
+  document.getElementById("btnTrash").addEventListener("click", () => {
+    if (scene3d) scene3d.throwTrash();
+  });
+  document.getElementById("btnLightning").addEventListener("click", () => {
+    if (scene3d) scene3d.triggerLightning();
+  });
+  document.getElementById("btnBackwards").addEventListener("click", () => {
+    if (scene3d) scene3d.triggerBackwards();
+  });
+  document.getElementById("btnJockeyFall").addEventListener("click", () => {
+    if (scene3d) scene3d.triggerJockeyFall();
+  });
+  document.getElementById("btnDropTrap").addEventListener("click", () => {
+    if (scene3d) scene3d.dropTrapAhead();
+  });
+
   // Initialize Three.js WebGL Stage
   const stageEl = document.getElementById("stage3d");
   try {
     scene3d = new HappyValley3DScene(stageEl);
+    scene3d.onChaosEvent = handleChaosEvent;
     loadCurrentRaceInto3D();
     requestAnimationFrame(animate);
   } catch (err) {
