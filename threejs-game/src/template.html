@@ -15,19 +15,6 @@
       font-weight: 600;
     }
     input[type="range"] { accent-color: var(--primary); }
-    @keyframes danmakuMove {
-      from { transform: translateX(0); }
-      to { transform: translateX(-160vw); }
-    }
-    .danmaku-item {
-      position: absolute;
-      left: 100%;
-      white-space: nowrap;
-      font-weight: 700;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85), 0 0 2px #000;
-      animation: danmakuMove linear forwards;
-      will-change: transform;
-    }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
@@ -69,9 +56,6 @@
     <section class="relative rounded-xl overflow-hidden border border-[var(--border)] bg-slate-950 shadow-sm">
       <!-- 3D Three.js Canvas Mount -->
       <div id="stage3d" class="w-full h-[380px] sm:h-[460px] lg:h-[520px] cursor-crosshair"></div>
-
-      <!-- Floating Funny Crowd Danmaku Layer -->
-      <div id="danmakuLayer" class="pointer-events-none absolute top-14 left-0 right-0 h-32 overflow-hidden z-[5]"></div>
 
       <!-- Floating Chaos Alert Toast -->
       <div id="chaosToast" class="hidden pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 z-10 px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg border-2 border-white whitespace-nowrap animate-bounce">
@@ -171,7 +155,7 @@
           自動搞怪：開
         </button>
         <button id="btnDanmakuToggle" class="px-2.5 py-1.5 rounded-lg font-semibold border border-sky-400 bg-sky-400/20 text-[var(--foreground)] cursor-pointer">
-          彈幕：開
+          聊天室：開
         </button>
         <button id="btnTrash" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] cursor-pointer active:scale-95 transition">
           🗑️ 觀眾扔垃圾
@@ -189,6 +173,33 @@
           🪤 放跑道陷阱
         </button>
         <span class="text-[var(--muted-foreground)]">（可直撳 3D 場上馬匹鎖定目標！）</span>
+      </div>
+    </section>
+
+    <!-- Live Spectator Chatroom Panel (Easy to Read + Interactive!) -->
+    <section id="chatroomPanel" class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+      <div class="px-3.5 py-2 border-b border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+          <strong class="font-bold">💬 觀眾現場聊天室</strong>
+          <span class="text-[var(--muted-foreground)]">（保留最新 40 則，可向上捲動睇返）</span>
+        </div>
+        <button id="btnChatClear" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+          清空
+        </button>
+      </div>
+      <div id="chatMessages" class="h-36 sm:h-40 overflow-y-auto px-3 py-2 space-y-1.5">
+        <div class="flex items-baseline gap-2 px-2.5 py-1 rounded-lg bg-[var(--content)] text-xs">
+          <span class="font-mono text-[10px] text-[var(--muted-foreground)] shrink-0">系統</span>
+          <span class="font-bold shrink-0 text-amber-500">📢 歡迎</span>
+          <span class="text-[var(--foreground)]">準備開跑！你可以喺度睇觀眾吹水、即時搞怪實況，亦可以留言打氣！</span>
+        </div>
+      </div>
+      <div class="px-3 py-2 border-t border-[var(--border)] flex items-center gap-2">
+        <input id="inpChatMsg" type="text" maxlength="80" placeholder="打字留言一齊傾（例如：1號衝呀！唔好踩蕉皮！）" class="flex-1 text-xs rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+        <button id="btnChatSend" class="text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer shrink-0">
+          送出
+        </button>
       </div>
     </section>
 

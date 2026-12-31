@@ -318,7 +318,17 @@ function startTheRace() {
   setCommentary(`噹！閘門打開！${race.name} 正式開跑，各駒爭搶靚位！`);
 }
 
-let danmakuEnabled = true;
+let chatEnabled = true;
+const CHAT_NAMES = [
+  { name: "阿強", color: "#38bdf8" },
+  { name: "茶餐廳表哥", color: "#fbbf24" },
+  { name: "投注站阿叔", color: "#4ade80" },
+  { name: "旺角小美", color: "#f472b6" },
+  { name: "跑馬地貓奴", color: "#c084fc" },
+  { name: "九龍車神", color: "#fb923c" },
+  { name: "大埔阿婆", color: "#facc15" },
+  { name: "中環打工仔", color: "#67e8f9" }
+];
 const DANMAKU_IDLE = [
   "衝呀！！唔好停呀！！",
   "騎師跑得快過隻馬😂",
@@ -340,20 +350,51 @@ const DANMAKU_BY_EVENT = {
   trap_mud: ["成身泥變咗泥鴨啦💦", "今日場地嚴重爛地！"],
   trap_drop: ["邊個空投陷阱好陰濕！", "小心前面有伏呀！"]
 };
-const DANMAKU_COLORS = ["text-white", "text-amber-300", "text-sky-300", "text-pink-300", "text-lime-300"];
+
+function appendChatMessage(text, opts = {}) {
+  const list = document.getElementById("chatMessages");
+  if (!list) return;
+  const now = new Date();
+  const ts = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
+  const isMe = !!opts.isMe;
+  const isEvent = !!opts.isEvent;
+  const who = opts.sender || CHAT_NAMES[Math.floor(Math.random() * CHAT_NAMES.length)];
+
+  const row = document.createElement("div");
+  row.className = isEvent
+    ? "flex items-baseline gap-2 px-2.5 py-1 rounded-lg bg-amber-400/15 border border-amber-400/35 text-xs"
+    : isMe
+    ? "flex items-baseline gap-2 px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/35 text-xs"
+    : "flex items-baseline gap-2 px-2.5 py-1 rounded-lg bg-[var(--content)] text-xs";
+
+  const timeSpan = document.createElement("span");
+  timeSpan.className = "font-mono text-[10px] text-[var(--muted-foreground)] shrink-0";
+  timeSpan.textContent = ts;
+
+  const nameSpan = document.createElement("span");
+  nameSpan.className = "font-bold shrink-0";
+  nameSpan.style.color = isMe ? "#38bdf8" : isEvent ? "#f59e0b" : who.color;
+  nameSpan.textContent = isMe ? "你" : isEvent ? "📢 實況" : who.name;
+
+  const msgSpan = document.createElement("span");
+  msgSpan.className = "break-words text-[var(--foreground)]";
+  msgSpan.textContent = text;
+
+  row.appendChild(timeSpan);
+  row.appendChild(nameSpan);
+  row.appendChild(msgSpan);
+  list.appendChild(row);
+
+  // Keep latest 40 messages so scrolling stays snappy
+  while (list.children.length > 40) {
+    list.removeChild(list.firstChild);
+  }
+  list.scrollTop = list.scrollHeight;
+}
 
 function spawnDanmaku(text, forceColor = null) {
-  if (!danmakuEnabled) return;
-  const layer = document.getElementById("danmakuLayer");
-  if (!layer) return;
-  const item = document.createElement("div");
-  item.className = `danmaku-item text-xs sm:text-sm ${forceColor || DANMAKU_COLORS[Math.floor(Math.random() * DANMAKU_COLORS.length)]}`;
-  item.textContent = text;
-  item.style.top = `${Math.floor(Math.random() * 78) + 4}%`;
-  const dur = 4.6 + Math.random() * 2.8;
-  item.style.animationDuration = `${dur.toFixed(2)}s`;
-  layer.appendChild(item);
-  setTimeout(() => item.remove(), dur * 1000 + 200);
+  if (!chatEnabled) return;
+  appendChatMessage(text, { isEvent: forceColor === "text-amber-300" || forceColor === "text-pink-300" });
 }
 
 let _toastTimer = null;
@@ -698,15 +739,39 @@ function initUI() {
 
   const btnDanmakuToggle = document.getElementById("btnDanmakuToggle");
   btnDanmakuToggle.addEventListener("click", () => {
-    danmakuEnabled = !danmakuEnabled;
-    btnDanmakuToggle.textContent = danmakuEnabled ? "彈幕：開" : "彈幕：關";
-    btnDanmakuToggle.classList.toggle("border-sky-400", danmakuEnabled);
-    btnDanmakuToggle.classList.toggle("bg-sky-400/20", danmakuEnabled);
-    if (!danmakuEnabled) {
-      const layer = document.getElementById("danmakuLayer");
-      if (layer) layer.innerHTML = "";
-    }
+    chatEnabled = !chatEnabled;
+    btnDanmakuToggle.textContent = chatEnabled ? "聊天室：開" : "聊天室：關";
+    btnDanmakuToggle.classList.toggle("border-sky-400", chatEnabled);
+    btnDanmakuToggle.classList.toggle("bg-sky-400/20", chatEnabled);
+    const panel = document.getElementById("chatroomPanel");
+    if (panel) panel.classList.toggle("hidden", !chatEnabled);
   });
+
+  const inpChat = document.getElementById("inpChatMsg");
+  const btnChatSend = document.getElementById("btnChatSend");
+  const sendMyChat = () => {
+    if (!inpChat) return;
+    const text = inpChat.value.trim();
+    if (!text) return;
+    appendChatMessage(text, { isMe: true });
+    inpChat.value = "";
+  };
+  if (btnChatSend) btnChatSend.addEventListener("click", sendMyChat);
+  if (inpChat) {
+    inpChat.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        sendMyChat();
+      }
+    });
+  }
+  const btnChatClear = document.getElementById("btnChatClear");
+  if (btnChatClear) {
+    btnChatClear.addEventListener("click", () => {
+      const list = document.getElementById("chatMessages");
+      if (list) list.innerHTML = "";
+    });
+  }
 
   const btnChaosToggle = document.getElementById("btnChaosToggle");
   btnChaosToggle.addEventListener("click", () => {
