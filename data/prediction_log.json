@@ -1,10 +1,1104 @@
 {
-  "updated_at": "2027-01-01 07:57",
-  "total_cached_races": 237,
-  "eval_meetings": 14,
-  "eval_races": 138,
+  "updated_at": "2027-01-02 01:53",
+  "total_cached_races": 248,
+  "eval_meetings": 15,
+  "eval_races": 149,
   "note": "所有紀錄均為嚴格零未來洩漏（Walk-Forward：只用該賽日之前的歷史數據）實測預測對比官方賽果。",
   "meetings": [
+    {
+      "date": "2027-01-01",
+      "venue": "ST",
+      "venue_zh": "沙田",
+      "course": "B+2",
+      "race_count": 11,
+      "races": [
+        {
+          "date": "2027-01-01",
+          "race_no": 1,
+          "name": "第1場 白樺讓賽",
+          "venue": "ST",
+          "course": "B+2",
+          "distance": 1000,
+          "class": "第五班",
+          "class_num": 5,
+          "going": "好地",
+          "conf": 56.3,
+          "is_star": false,
+          "is_c5": true,
+          "is_awt": false,
+          "order": [
+            10,
+            8,
+            11,
+            9
+          ],
+          "order_names": [
+            "果然僥倖",
+            "增旺",
+            "建測精英",
+            "紅衣財神"
+          ],
+          "win_odds": 7.5,
+          "divs": {
+            "win": 75.5,
+            "qin": 145.5,
+            "f4": 2824.0
+          },
+          "v2": {
+            "pred": [
+              8,
+              10,
+              11,
+              2
+            ],
+            "hits": 3,
+            "win_hit": false,
+            "pla_hit": true,
+            "qin_hit": true,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": 5.5,
+            "qin_pnl": 115.5,
+            "qp_pnl": 84.5,
+            "f4_pnl": -10.0
+          },
+          "hybrid": {
+            "pred": [
+              8,
+              10,
+              11,
+              1
+            ],
+            "hits": 3,
+            "win_hit": false,
+            "pla_hit": true,
+            "qin_hit": true,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": 5.5,
+            "qin_pnl": 115.5,
+            "qp_pnl": 84.5,
+            "f4_pnl": -10.0
+          },
+          "v1": {
+            "pred": [
+              8,
+              11,
+              1,
+              14
+            ],
+            "hits": 2,
+            "win_hit": false,
+            "pla_hit": true,
+            "qin_hit": false,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": 5.5,
+            "qin_pnl": -30.0,
+            "qp_pnl": 28.5,
+            "f4_pnl": -10.0
+          },
+          "horse_names": {
+            "1": "鄉村樂韻",
+            "2": "摯友心得",
+            "8": "增旺",
+            "9": "紅衣財神",
+            "10": "果然僥倖",
+            "11": "建測精英",
+            "14": "千杯"
+          }
+        },
+        {
+          "date": "2027-01-01",
+          "race_no": 2,
+          "name": "第2場 開源讓賽",
+          "venue": "ST",
+          "course": "B+2",
+          "distance": 1200,
+          "class": "第四班",
+          "class_num": 4,
+          "going": "好地",
+          "conf": 77.0,
+          "is_star": true,
+          "is_c5": false,
+          "is_awt": false,
+          "order": [
+            6,
+            1,
+            10,
+            13
+          ],
+          "order_names": [
+            "騰雲絕影",
+            "丙午傳奇",
+            "跨境駿馬",
+            "美好夢想"
+          ],
+          "win_odds": 4.6,
+          "divs": {
+            "win": 46.5,
+            "qin": 46.5,
+            "f4": 494.0
+          },
+          "v2": {
+            "pred": [
+              6,
+              1,
+              14,
+              3
+            ],
+            "hits": 2,
+            "win_hit": true,
+            "pla_hit": true,
+            "qin_hit": true,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": 36.5,
+            "pla_pnl": 5.0,
+            "qin_pnl": 16.5,
+            "qp_pnl": -8.5,
+            "f4_pnl": -10.0
+          },
+          "hybrid": {
+            "pred": [
+              6,
+              1,
+              3,
+              8
+            ],
+            "hits": 2,
+            "win_hit": true,
+            "pla_hit": true,
+            "qin_hit": true,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": 36.5,
+            "pla_pnl": 5.0,
+            "qin_pnl": 16.5,
+            "qp_pnl": -8.5,
+            "f4_pnl": -10.0
+          },
+          "v1": {
+            "pred": [
+              1,
+              6,
+              14,
+              13
+            ],
+            "hits": 3,
+            "win_hit": false,
+            "pla_hit": true,
+            "qin_hit": true,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": 2.0,
+            "qin_pnl": 16.5,
+            "qp_pnl": -8.5,
+            "f4_pnl": -10.0
+          },
+          "horse_names": {
+            "1": "丙午傳奇",
+            "3": "共利高",
+            "6": "騰雲絕影",
+            "8": "青春無敵",
+            "10": "跨境駿馬",
+            "13": "美好夢想",
+            "14": "加州勇勝"
+          }
+        },
+        {
+          "date": "2027-01-01",
+          "race_no": 3,
+          "name": "第3場 水泉澳讓賽",
+          "venue": "ST",
+          "course": "B+2",
+          "distance": 1600,
+          "class": "第二班",
+          "class_num": 2,
+          "going": "好地",
+          "conf": 79.6,
+          "is_star": true,
+          "is_c5": false,
+          "is_awt": false,
+          "order": [
+            5,
+            7,
+            3,
+            1
+          ],
+          "order_names": [
+            "櫻花酒杯",
+            "千帆駒",
+            "超輕鬆",
+            "包裝戰仕"
+          ],
+          "win_odds": 11.0,
+          "divs": {
+            "win": 112.5,
+            "qin": 207.0,
+            "f4": 58.0
+          },
+          "v2": {
+            "pred": [
+              1,
+              3,
+              7,
+              5
+            ],
+            "hits": 4,
+            "win_hit": false,
+            "pla_hit": false,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": true,
+            "win_pnl": -10.0,
+            "pla_pnl": -10.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": 48.0
+          },
+          "hybrid": {
+            "pred": [
+              1,
+              7,
+              3,
+              5
+            ],
+            "hits": 4,
+            "win_hit": false,
+            "pla_hit": false,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": true,
+            "win_pnl": -10.0,
+            "pla_pnl": -10.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": 48.0
+          },
+          "v1": {
+            "pred": [
+              1,
+              7,
+              3,
+              4
+            ],
+            "hits": 3,
+            "win_hit": false,
+            "pla_hit": false,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": -10.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "horse_names": {
+            "1": "包裝戰仕",
+            "3": "超輕鬆",
+            "4": "風再起時",
+            "5": "櫻花酒杯",
+            "7": "千帆駒"
+          }
+        },
+        {
+          "date": "2027-01-01",
+          "race_no": 4,
+          "name": "第4場 種植讓賽",
+          "venue": "ST",
+          "course": "B+2",
+          "distance": 2000,
+          "class": "第四班",
+          "class_num": 4,
+          "going": "好地",
+          "conf": 62.1,
+          "is_star": false,
+          "is_c5": false,
+          "is_awt": false,
+          "order": [
+            13,
+            1,
+            4,
+            14
+          ],
+          "order_names": [
+            "滿洛城",
+            "傲聖",
+            "喜豐年",
+            "智多多寶"
+          ],
+          "win_odds": 8.1,
+          "divs": {
+            "win": 81.0,
+            "qin": 679.0,
+            "f4": 2039.0
+          },
+          "v2": {
+            "pred": [
+              4,
+              11,
+              3,
+              9
+            ],
+            "hits": 1,
+            "win_hit": false,
+            "pla_hit": true,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": 7.5,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "hybrid": {
+            "pred": [
+              4,
+              11,
+              9,
+              13
+            ],
+            "hits": 2,
+            "win_hit": false,
+            "pla_hit": true,
+            "qin_hit": false,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": 7.5,
+            "qin_pnl": -30.0,
+            "qp_pnl": 36.5,
+            "f4_pnl": -10.0
+          },
+          "v1": {
+            "pred": [
+              4,
+              11,
+              9,
+              13
+            ],
+            "hits": 2,
+            "win_hit": false,
+            "pla_hit": true,
+            "qin_hit": false,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": 7.5,
+            "qin_pnl": -30.0,
+            "qp_pnl": 36.5,
+            "f4_pnl": -10.0
+          },
+          "horse_names": {
+            "1": "傲聖",
+            "3": "澄心知遇",
+            "4": "喜豐年",
+            "9": "浪漫老撾",
+            "11": "晉步贏",
+            "13": "滿洛城",
+            "14": "智多多寶"
+          }
+        },
+        {
+          "date": "2027-01-01",
+          "race_no": 5,
+          "name": "第5場 花圃讓賽",
+          "venue": "ST",
+          "course": "B+2",
+          "distance": 1000,
+          "class": "第四班",
+          "class_num": 4,
+          "going": "好地",
+          "conf": 52.7,
+          "is_star": false,
+          "is_c5": false,
+          "is_awt": false,
+          "order": [
+            5,
+            13,
+            6,
+            14
+          ],
+          "order_names": [
+            "威武星耀",
+            "幸運大夫",
+            "嫡愛心動",
+            "佳佳友"
+          ],
+          "win_odds": 3.1,
+          "divs": {
+            "win": 31.5,
+            "qin": 185.5,
+            "f4": 1220.0
+          },
+          "v2": {
+            "pred": [
+              14,
+              12,
+              2,
+              5
+            ],
+            "hits": 2,
+            "win_hit": false,
+            "pla_hit": false,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": -10.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "hybrid": {
+            "pred": [
+              14,
+              5,
+              2,
+              12
+            ],
+            "hits": 2,
+            "win_hit": false,
+            "pla_hit": false,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": -10.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "v1": {
+            "pred": [
+              12,
+              14,
+              11,
+              1
+            ],
+            "hits": 1,
+            "win_hit": false,
+            "pla_hit": false,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": -10.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "horse_names": {
+            "1": "金聖",
+            "2": "極速神影",
+            "5": "威武星耀",
+            "6": "嫡愛心動",
+            "11": "經典多寶",
+            "12": "金創福威",
+            "13": "幸運大夫",
+            "14": "佳佳友"
+          }
+        },
+        {
+          "date": "2027-01-01",
+          "race_no": 6,
+          "name": "第6場 花園讓賽",
+          "venue": "ST",
+          "course": "B+2",
+          "distance": 1600,
+          "class": "第四班",
+          "class_num": 4,
+          "going": "好地",
+          "conf": 75.4,
+          "is_star": true,
+          "is_c5": false,
+          "is_awt": false,
+          "order": [
+            7,
+            13,
+            2,
+            3
+          ],
+          "order_names": [
+            "友贏威馳",
+            "你知我寶",
+            "絲王之王",
+            "量子力奇"
+          ],
+          "win_odds": 50.0,
+          "divs": {
+            "win": 500.5,
+            "qin": 990.5,
+            "f4": 2469.0
+          },
+          "v2": {
+            "pred": [
+              3,
+              13,
+              2,
+              6
+            ],
+            "hits": 3,
+            "win_hit": false,
+            "pla_hit": false,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": -10.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "hybrid": {
+            "pred": [
+              3,
+              13,
+              2,
+              6
+            ],
+            "hits": 3,
+            "win_hit": false,
+            "pla_hit": false,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": -10.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "v1": {
+            "pred": [
+              3,
+              13,
+              6,
+              2
+            ],
+            "hits": 3,
+            "win_hit": false,
+            "pla_hit": false,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": -10.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "horse_names": {
+            "2": "絲王之王",
+            "3": "量子力奇",
+            "6": "潮州高球",
+            "7": "友贏威馳",
+            "13": "你知我寶"
+          }
+        },
+        {
+          "date": "2027-01-01",
+          "race_no": 7,
+          "name": "第7場 彩園讓賽",
+          "venue": "ST",
+          "course": "B+2",
+          "distance": 1400,
+          "class": "第四班",
+          "class_num": 4,
+          "going": "好地",
+          "conf": 59.4,
+          "is_star": false,
+          "is_c5": false,
+          "is_awt": false,
+          "order": [
+            8,
+            11,
+            2,
+            3
+          ],
+          "order_names": [
+            "赤雲武士",
+            "潮流勇駒",
+            "超拍檔",
+            "熱氣球"
+          ],
+          "win_odds": 5.8,
+          "divs": {
+            "win": 58.0,
+            "qin": 521.5,
+            "f4": 1822.0
+          },
+          "v2": {
+            "pred": [
+              3,
+              12,
+              8,
+              5
+            ],
+            "hits": 2,
+            "win_hit": false,
+            "pla_hit": false,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": -10.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "hybrid": {
+            "pred": [
+              3,
+              12,
+              8,
+              5
+            ],
+            "hits": 2,
+            "win_hit": false,
+            "pla_hit": false,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": -10.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "v1": {
+            "pred": [
+              12,
+              3,
+              14,
+              5
+            ],
+            "hits": 1,
+            "win_hit": false,
+            "pla_hit": false,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": -10.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "horse_names": {
+            "2": "超拍檔",
+            "3": "熱氣球",
+            "5": "太子",
+            "8": "赤雲武士",
+            "11": "潮流勇駒",
+            "12": "好運年",
+            "14": "傳承精神"
+          }
+        },
+        {
+          "date": "2027-01-01",
+          "race_no": 8,
+          "name": "第8場 華商會挑戰盃（讓賽）",
+          "venue": "ST",
+          "course": "B+2",
+          "distance": 1400,
+          "class": "三級賽",
+          "class_num": 0,
+          "going": "好地",
+          "conf": 55.9,
+          "is_star": false,
+          "is_c5": false,
+          "is_awt": false,
+          "order": [
+            7,
+            5,
+            6,
+            4
+          ],
+          "order_names": [
+            "實力股",
+            "美麗星晨",
+            "玩笑",
+            "好友心得"
+          ],
+          "win_odds": 2.3,
+          "divs": {
+            "win": 23.5,
+            "qin": 76.5,
+            "f4": 853.0
+          },
+          "v2": {
+            "pred": [
+              1,
+              7,
+              6,
+              2
+            ],
+            "hits": 2,
+            "win_hit": false,
+            "pla_hit": false,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": -10.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "hybrid": {
+            "pred": [
+              7,
+              1,
+              6,
+              5
+            ],
+            "hits": 3,
+            "win_hit": true,
+            "pla_hit": true,
+            "qin_hit": true,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": 13.5,
+            "pla_pnl": 1.0,
+            "qin_pnl": 46.5,
+            "qp_pnl": 41.5,
+            "f4_pnl": -10.0
+          },
+          "v1": {
+            "pred": [
+              7,
+              8,
+              5,
+              4
+            ],
+            "hits": 3,
+            "win_hit": true,
+            "pla_hit": true,
+            "qin_hit": true,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": 13.5,
+            "pla_pnl": 1.0,
+            "qin_pnl": 46.5,
+            "qp_pnl": -0.5,
+            "f4_pnl": -10.0
+          },
+          "horse_names": {
+            "1": "翠紅",
+            "2": "手機錶霸",
+            "4": "好友心得",
+            "5": "美麗星晨",
+            "6": "玩笑",
+            "7": "實力股",
+            "8": "友瑩亮"
+          }
+        },
+        {
+          "date": "2027-01-01",
+          "race_no": 9,
+          "name": "第9場 翠榕讓賽",
+          "venue": "ST",
+          "course": "B+2",
+          "distance": 1200,
+          "class": "第三班",
+          "class_num": 3,
+          "going": "好地",
+          "conf": 64.8,
+          "is_star": false,
+          "is_c5": false,
+          "is_awt": false,
+          "order": [
+            6,
+            5,
+            1,
+            3
+          ],
+          "order_names": [
+            "綫路新星",
+            "手機錶勁",
+            "伯樂之星",
+            "綫路滿貫"
+          ],
+          "win_odds": 7.5,
+          "divs": {
+            "win": 75.0,
+            "qin": 374.0,
+            "f4": 1186.0
+          },
+          "v2": {
+            "pred": [
+              1,
+              2,
+              11,
+              6
+            ],
+            "hits": 2,
+            "win_hit": false,
+            "pla_hit": true,
+            "qin_hit": false,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": 5.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": 27.5,
+            "f4_pnl": -10.0
+          },
+          "hybrid": {
+            "pred": [
+              1,
+              2,
+              11,
+              6
+            ],
+            "hits": 2,
+            "win_hit": false,
+            "pla_hit": true,
+            "qin_hit": false,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": 5.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": 27.5,
+            "f4_pnl": -10.0
+          },
+          "v1": {
+            "pred": [
+              1,
+              2,
+              11,
+              5
+            ],
+            "hits": 2,
+            "win_hit": false,
+            "pla_hit": true,
+            "qin_hit": false,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": 5.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": 51.5,
+            "f4_pnl": -10.0
+          },
+          "horse_names": {
+            "1": "伯樂之星",
+            "2": "超和平",
+            "3": "綫路滿貫",
+            "5": "手機錶勁",
+            "6": "綫路新星",
+            "11": "綫路遠征"
+          }
+        },
+        {
+          "date": "2027-01-01",
+          "race_no": 10,
+          "name": "第10場 櫻桃讓賽",
+          "venue": "ST",
+          "course": "B+2",
+          "distance": 1600,
+          "class": "第三班",
+          "class_num": 3,
+          "going": "好地",
+          "conf": 57.2,
+          "is_star": false,
+          "is_c5": false,
+          "is_awt": false,
+          "order": [
+            12,
+            2,
+            14,
+            10
+          ],
+          "order_names": [
+            "健康波",
+            "泰力",
+            "手到快來",
+            "建測羣英"
+          ],
+          "win_odds": 5.5,
+          "divs": {
+            "win": 55.5,
+            "qin": 101.5,
+            "f4": 2031.0
+          },
+          "v2": {
+            "pred": [
+              2,
+              9,
+              7,
+              1
+            ],
+            "hits": 1,
+            "win_hit": false,
+            "pla_hit": true,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": 4.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "hybrid": {
+            "pred": [
+              2,
+              7,
+              1,
+              9
+            ],
+            "hits": 1,
+            "win_hit": false,
+            "pla_hit": true,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": 4.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "v1": {
+            "pred": [
+              2,
+              9,
+              12,
+              13
+            ],
+            "hits": 2,
+            "win_hit": false,
+            "pla_hit": true,
+            "qin_hit": true,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": 4.0,
+            "qin_pnl": 71.5,
+            "qp_pnl": 12.0,
+            "f4_pnl": -10.0
+          },
+          "horse_names": {
+            "1": "綠至尊",
+            "2": "泰力",
+            "7": "步風影",
+            "9": "自然動力",
+            "10": "建測羣英",
+            "12": "健康波",
+            "13": "錶之勁勝",
+            "14": "手到快來"
+          }
+        },
+        {
+          "date": "2027-01-01",
+          "race_no": 11,
+          "name": "第11場 山林讓賽",
+          "venue": "ST",
+          "course": "B+2",
+          "distance": 1400,
+          "class": "第三班",
+          "class_num": 3,
+          "going": "好地",
+          "conf": 52.3,
+          "is_star": false,
+          "is_c5": false,
+          "is_awt": false,
+          "order": [
+            6,
+            14,
+            1,
+            3
+          ],
+          "order_names": [
+            "大眾福星",
+            "閃電奇駿",
+            "綠野飛馳",
+            "包裝明將"
+          ],
+          "win_odds": 19.0,
+          "divs": {
+            "win": 197.0,
+            "qin": 329.5,
+            "f4": 452.0
+          },
+          "v2": {
+            "pred": [
+              6,
+              14,
+              8,
+              3
+            ],
+            "hits": 3,
+            "win_hit": true,
+            "pla_hit": true,
+            "qin_hit": true,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": 187.0,
+            "pla_pnl": 36.0,
+            "qin_pnl": 299.5,
+            "qp_pnl": 73.5,
+            "f4_pnl": -10.0
+          },
+          "hybrid": {
+            "pred": [
+              14,
+              6,
+              3,
+              12
+            ],
+            "hits": 3,
+            "win_hit": false,
+            "pla_hit": true,
+            "qin_hit": true,
+            "qp_hit": true,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": 4.5,
+            "qin_pnl": 299.5,
+            "qp_pnl": 73.5,
+            "f4_pnl": -10.0
+          },
+          "v1": {
+            "pred": [
+              8,
+              6,
+              14,
+              3
+            ],
+            "hits": 3,
+            "win_hit": false,
+            "pla_hit": false,
+            "qin_hit": false,
+            "qp_hit": false,
+            "f4_hit": false,
+            "win_pnl": -10.0,
+            "pla_pnl": -10.0,
+            "qin_pnl": -30.0,
+            "qp_pnl": -30.0,
+            "f4_pnl": -10.0
+          },
+          "horse_names": {
+            "1": "綠野飛馳",
+            "3": "包裝明將",
+            "6": "大眾福星",
+            "8": "仁仁有餘",
+            "12": "包裝醒目",
+            "14": "閃電奇駿"
+          }
+        }
+      ]
+    },
     {
       "date": "2026-12-29",
       "venue": "HV",
